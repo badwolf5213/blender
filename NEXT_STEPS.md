@@ -19,3 +19,5 @@ Verify Alice direct scene operations in runtime tests and the packaged Windows p
 Finish 1.0.3 CI and verify published installer, then user signs in to intended Business workspace, verifies plan inference, checks admin permissions and limits if denied, tests local history and sign-out. Expand scene edits and user-approved workflow memory only after acceptance.
 
 Register/install GitHub App with device flow, verify actual account access, then implement safe asset retrieval and Git/LFS version control with explicit review.
+
+**Packaging hold (2026-12-14):** Per Nikki, no installer, portable release, or full release build may be started during feature development. Packaging workflows on this branch are manual-only. Keep lightweight source and regression tests enabled. Resume packaging only on explicit approval after feature completion. Do not interrupt existing runs without separate authorization or claim cancellation without evidence.

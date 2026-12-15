@@ -1,8 +1,5 @@
 name: Aurora Studio Windows runtime preview
 on:
-  push:
-    branches: [aurora-studio-development]
-    paths: ['.github/workflows/aurora-runtime-preview.yml']
   workflow_dispatch:
 permissions:
   contents: read

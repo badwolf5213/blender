@@ -1,16 +1,5 @@
 name: Aurora Windows native build and prerelease
 on:
-  push:
-    branches: [aurora-ai-native]
-    paths:
-      - '.github/workflows/aurora-windows-release.yml'
-      - 'build_files/aurora/**'
-      - 'scripts/startup/bl_ui/**'
-      - 'tests/python/aurora_*.py'
-      - 'source/**'
-      - 'CMakeLists.txt'
-      - '.gitmodules'
-      - 'lib/windows_x64'
   workflow_dispatch:
 permissions:
   contents: read

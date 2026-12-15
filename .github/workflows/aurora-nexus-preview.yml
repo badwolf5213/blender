@@ -1,19 +1,5 @@
 name: Aurora Nexus Windows preview
 on:
-  push:
-    branches: [aurora-studio-development]
-    paths:
-      - '.github/workflows/aurora-nexus-preview.yml'
-      - 'scripts/presets/interface_theme/Aurora_Midnight.xml'
-      - 'scripts/startup/bl_ui/aurora_alice_actions.py'
-      - 'tests/python/aurora_alice_actions_test.py'
-      - 'build_files/aurora/branding/AliceCredentials.cs'
-      - 'build_files/aurora/branding/nexus-installer.iss'
-      - 'scripts/startup/bl_ui/aurora_alice_chatgpt.py'
-      - 'scripts/startup/bl_ui/aurora_alice_memory.py'
-      - 'tests/python/aurora_nexus_launch_test.py'
-      - 'scripts/startup/bl_ui/aurora_github.py'
-      - 'scripts/startup/bl_ui/space_aurora_github.py'
   workflow_dispatch:
 permissions:
   contents: read
