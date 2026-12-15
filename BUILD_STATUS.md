@@ -132,3 +132,7 @@ Door and window generators added. No tests/builds started.
 ## Classic map UV progress
 
 UV coordinate wiring added to classic map assignment/import. No testing/builds started.
+
+## Alice reference image progress
+
+Single-image Alice vision input added. No builds or tests started.

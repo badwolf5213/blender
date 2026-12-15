@@ -156,3 +156,7 @@ Architecture tools now generate framed hinged door panels with a separate swing 
 ## Classic map UV progress
 
 Classic diffuse, normal, bump and specular image nodes now receive the mesh UV coordinate output explicitly, both when assigned directly and when restored from a classic materials package.
+
+## Alice reference image progress
+
+Alice Ask now supports one explicitly selected PNG/JPEG/WebP reference image per request. The image is sent only to the provider selected for that prompt, size-capped at 5 MiB, encoded in memory, and omitted from local conversation history.

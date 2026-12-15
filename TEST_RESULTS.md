@@ -138,3 +138,7 @@ Door pivot transforms and architecture geometry remain untested.
 ## Classic map UV progress
 
 UV mapping in classic map graphs is untested.
+
+## Alice reference image progress
+
+Image payload formatting and provider vision compatibility are untested.

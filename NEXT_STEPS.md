@@ -157,3 +157,7 @@ Continue architectural detailing and connected building assemblies, plus remaini
 ## Classic map UV progress
 
 Continue per-map transform controls and remaining roadmap feature depth before the requested test phase.
+
+## Alice reference image progress
+
+Continue visual comparison and modeling workflow support, then complete the remaining feature modules before beginning tests.

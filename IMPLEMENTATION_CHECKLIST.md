@@ -143,3 +143,7 @@ Architecture openings: P. Hinged door, hinge-side selection, frame, handle and s
 ## Classic map UV progress
 
 Classic map UV mapping: P. Material map texture nodes use the UV coordinate output. Independent per-map transforms and viewer repeat/offset/rotation sidecar settings remain outstanding.
+
+## Alice reference image progress
+
+Alice reference image input: P. Optional single image to ChatGPT, selected local endpoint or manually authorized API request, with type/size checks. Automated vision inspection, multiple images, previews and protected-component visual comparison remain outstanding.

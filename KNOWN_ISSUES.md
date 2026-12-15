@@ -136,3 +136,7 @@ Door swing is controlled by rotating the hinge Empty around its local Z axis. Do
 ## Classic map UV progress
 
 Classic map assignments currently share the active mesh UV output with default transforms. Per-map offset, repeat and rotation controls are not implemented.
+
+## Alice reference image progress
+
+Image support depends on the selected model and endpoint accepting image input. It supports one local PNG/JPEG/WebP file up to 5 MiB. No image is automatically selected, and a selected image is sent to the provider with the request.
