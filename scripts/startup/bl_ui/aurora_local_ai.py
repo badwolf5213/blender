@@ -12,6 +12,7 @@ import bpy
 from bpy.props import StringProperty
 from bpy.types import Operator
 from . import aurora_alice_credentials as credentials
+from . import aurora_alice_credentials as credentials
 
 TOKEN_TARGET = "Aurora Systems/Aurora Nexus/Alice/Local AI"
 
@@ -48,13 +49,33 @@ def save(endpoint,model):
     return data
 
 
+def _api_key():
+    return credentials._read(TOKEN_TARGET)
+
+
+def model_ids():
+    endpoint=config()["endpoint"]
+    base=endpoint.rsplit("/",2)[0]
+    url=base+"/models"
+    if not url.startswith(("http://127.0.0.1", "http://localhost", "https://", "http://10.", "http://192.168.", "http://172.")):
+        raise RuntimeError("Local model endpoint is not allowed.")
+    headers={"Authorization":"Bearer "+_api_key()} if _api_key() else {}
+    try:
+        with urllib.request.build_opener(_NoRedirect()).open(urllib.request.Request(url,headers=headers),timeout=15) as response:raw=response.read(500_001)
+        data=json.loads(raw)
+        return sorted({item["id"] for item in data.get("data",[]) if isinstance(item.get("id"),str)})
+    except (OSError,ValueError,KeyError,TypeError,urllib.error.URLError):
+        raise RuntimeError("Model discovery failed. Check the endpoint and local service.") from None
+
+
 def request(messages, model="", instructions=""):
+
     data=config();endpoint=data["endpoint"]
     selected=(model or data["model"]).strip()
     if not selected:raise RuntimeError("Configure a local model first.")
     payload={"model":selected,"messages":([{"role":"system","content":instructions}] if instructions else [])+messages,"stream":False}
     headers={"Content-Type":"application/json"}
-    key=credentials._read(TOKEN_TARGET)
+    key=_api_key()
     if key:headers["Authorization"]="Bearer "+key
     req=urllib.request.Request(endpoint,data=json.dumps(payload).encode(),headers=headers,method="POST")
     opener=urllib.request.build_opener(urllib.request.HTTPHandler(),urllib.request.HTTPSHandler(),_NoRedirect())
@@ -77,17 +98,30 @@ class WM_OT_aurora_local_ai_config(Operator):
     bl_idname="wm.aurora_local_ai_config";bl_label="Configure Local Alice Provider"
     endpoint:StringProperty(name="OpenAI-compatible chat endpoint",maxlen=500)
     model:StringProperty(name="Model name",maxlen=128)
+    token:StringProperty(name="Optional endpoint token",subtype='PASSWORD',maxlen=2048,options={'SKIP_SAVE'})
+    clear_token:bpy.props.BoolProperty(name="Remove saved endpoint token",default=False)
+    discover:bpy.props.BoolProperty(name="List available model IDs",default=False)
     def invoke(self,context,event):
-        data=config();self.endpoint=data["endpoint"];self.model=data["model"]
+        data=config();self.endpoint=data["endpoint"];self.model=data["model"];self.token="";self.clear_token=False;self.discover=False
         return context.window_manager.invoke_props_dialog(self,width=600)
     def draw(self,context):
-        self.layout.prop(self,"endpoint");self.layout.prop(self,"model")
+        self.layout.prop(self,"endpoint");self.layout.prop(self,"model");self.layout.prop(self,"token");self.layout.prop(self,"clear_token");self.layout.prop(self,"discover")
         self.layout.label(text="Connection is used only when Local AI is selected.")
         self.layout.label(text="No automatic switch to ChatGPT or paid API.")
     def execute(self,context):
-        try:save(self.endpoint,self.model)
-        except (OSError,ValueError) as exc:self.report({'ERROR'},str(exc));return {'CANCELLED'}
+        try:
+            save(self.endpoint,self.model)
+            if self.clear_token:credentials._delete_secret(TOKEN_TARGET)
+            elif self.token:credentials._write_secret(TOKEN_TARGET,self.token)
+            if self.discover:
+                ids=model_ids()
+                self.report({'INFO'},"Models: "+(", ".join(ids[:8]) if ids else "none reported"))
+        except (OSError,ValueError,RuntimeError) as exc:self.report({'ERROR'},str(exc));return {'CANCELLED'}
         return {'FINISHED'}
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs):return None
 
 
 classes=(WM_OT_aurora_local_ai_config,)

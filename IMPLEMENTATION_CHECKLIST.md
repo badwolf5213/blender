@@ -87,3 +87,7 @@ Component recovery: P. Append a single object and its datablock dependencies fro
 ## Asset library progress
 
 Asset Library organization: P. Local status labels, editable descriptions, tags and favorites survive rescans. Thumbnail grid, visual preview, category taxonomy and dependency tracking remain pending.
+
+## Local provider credential progress
+
+Rain provider: P. Endpoint/model settings, Windows Credential Manager token storage and removal, model discovery control and explicit provider selection. Capability probing, background streaming, local-only context routing safeguards and live Rain/Open WebUI validation remain pending.

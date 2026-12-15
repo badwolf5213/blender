@@ -80,3 +80,7 @@ Component restore appends an object and Blender-resolved datablock dependencies.
 ## Asset library progress
 
 Asset annotations are local path keyed metadata. Moving or renaming a file disconnects its saved tags and approval state until manually reapplied.
+
+## Local provider credential progress
+
+Endpoint token storage uses Windows Credential Manager and is unavailable on other platforms. Model discovery currently expects OpenAI-compatible {data:[{id}]} responses. The UI can save token/model config and optionally query model IDs.

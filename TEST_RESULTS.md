@@ -82,3 +82,7 @@ Testing remains deferred. Component append and datablock dependencies are not ru
 ## Asset library progress
 
 Library metadata persistence is untested.
+
+## Local provider credential progress
+
+Windows Credential Manager write/read/delete and model discovery are untested.

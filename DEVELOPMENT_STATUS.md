@@ -100,3 +100,7 @@ Recovery Manager now supports append-only restoration of one object from a check
 ## Asset library progress
 
 Asset Library now persists per-file approval state, favorite, tags and description across index refreshes and supports favorite filtering.
+
+## Local provider credential progress
+
+Local provider settings now include an optional endpoint token stored in Windows Credential Manager, explicit token removal, and a model-ID discovery control for OpenAI-compatible /models endpoints. No token is written to provider JSON settings.

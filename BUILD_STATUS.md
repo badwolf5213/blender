@@ -76,3 +76,7 @@ Append-only recovery component source added. No tests/builds started.
 ## Asset library progress
 
 Asset metadata and favorite controls added without builds or packaging.
+
+## Local provider credential progress
+
+Protected local endpoint token storage and model discovery source added. No tests or builds started.

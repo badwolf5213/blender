@@ -101,3 +101,7 @@ Continue implementing project timeline comparisons, grouped component restoratio
 ## Asset library progress
 
 Continue Asset Library thumbnail/preview support and safe Git LFS transfers, then implement remaining texture and architecture features.
+
+## Local provider credential progress
+
+Continue recovery timeline/retention controls, Git LFS object transfer, visual library previews and enhanced texture/architecture workflows. Keep tests deferred until additions are complete.
