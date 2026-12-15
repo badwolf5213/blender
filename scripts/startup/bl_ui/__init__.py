@@ -92,6 +92,7 @@ _modules = [
     "space_userpref",
     "space_view3d",
     "space_view3d_sidebar",
+    "space_aurora_ai",
     "space_view3d_toolbar",
 
     # XXX, keep last so panels show after all other tool options.
