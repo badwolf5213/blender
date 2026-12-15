@@ -72,3 +72,7 @@ Expansion 10 initial implementation: Performance Analyzer reports actual source 
 ## Expansion 09 progress
 
 Expansion 09 initial implementation: inspect OAR/IAR TAR archives, reject unsafe paths, links and special files, enforce entry and expanded-size bounds, and safely extract validated regular files/directories. No scripts are executed.
+
+## Phase 2 implementation progress
+
+Expansion 08 initial tool creates measured UV-mapped architectural wall segments with optional door or window openings and a Solidify thickness modifier. Texture Studio now includes classic diffuse, bump-height, tangent-normal and specular map assignment. No PBR workflow is introduced. COLLADA carries diffuse texture; viewer-specific normal/specular import/export packaging remains unresolved.

@@ -54,3 +54,7 @@ No tests run for Phase 2 modules. Performance calculations are unverified in Ble
 ## Expansion 09 progress
 
 Testing remains deferred until roadmap implementation is complete. Archive handling has not been runtime tested.
+
+## Phase 2 implementation progress
+
+Testing remains deferred by Nikki until roadmap feature additions are complete. New architecture and texture map behavior is unverified.

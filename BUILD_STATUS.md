@@ -48,3 +48,7 @@ Performance Analyzer source module added; no build or packaging workflow started
 ## Expansion 09 progress
 
 Safe OAR/IAR archive inspection source added. No build or packaging workflow started.
+
+## Phase 2 implementation progress
+
+Architecture wall tool and classic texture map assignment added to source. No tests or builds started.

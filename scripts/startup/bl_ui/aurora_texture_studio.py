@@ -108,6 +108,81 @@ def _active_image(context):
     return None
 
 
+class NODE_OT_aurora_classic_map(Operator):
+    bl_idname = "node.aurora_classic_map"
+    bl_label = "Assign Classic Texture Map"
+    bl_options = {'REGISTER', 'UNDO'}
+    kind: EnumProperty(items=[("DIFFUSE", "Diffuse / Color", ""), ("BUMP", "Bump Height", ""),
+                              ("NORMAL", "Tangent Normal", ""), ("SPECULAR", "Specular", "")])
+    filepath: StringProperty(subtype='FILE_PATH')
+    strength: bpy.props.FloatProperty(name="Strength", min=0, max=10, default=1)
+
+    def invoke(self, context, event):
+        context.window_manager.fileselect_add(self)
+        return {'RUNNING_MODAL'}
+
+    def execute(self, context):
+        obj = context.object
+        if not obj or obj.type != 'MESH' or not obj.active_material:
+            self.report({'ERROR'}, "Select a mesh with an active material.")
+            return {'CANCELLED'}
+        path = bpy.path.abspath(self.filepath)
+        try:
+            image = bpy.data.images.load(path, check_existing=True)
+        except (RuntimeError, OSError) as exc:
+            self.report({'ERROR'}, str(exc)[:220])
+            return {'CANCELLED'}
+        mat = obj.active_material
+        mat.use_nodes = True
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        shader = next((node for node in nodes if node.type == 'BSDF_PRINCIPLED'), None)
+        if shader is None:
+            self.report({'ERROR'}, "Active material has no Principled shader.")
+            return {'CANCELLED'}
+        image.colorspace_settings.name = 'sRGB' if self.kind == 'DIFFUSE' else 'Non-Color'
+        old = [node for node in nodes if node.get("aurora_classic_map") == self.kind]
+        for node in old:
+            nodes.remove(node)
+        texture = nodes.new("ShaderNodeTexImage")
+        texture.image = image
+        texture.label = {"DIFFUSE":"Diffuse Color", "BUMP":"Bump Height", "NORMAL":"Tangent Normal", "SPECULAR":"Specular"}[self.kind]
+        texture["aurora_classic_map"] = self.kind
+        texture.location = (shader.location.x - 420, shader.location.y - 160 * len(nodes))
+        if self.kind == "DIFFUSE":
+            links.new(texture.outputs["Color"], shader.inputs["Base Color"])
+        elif self.kind == "SPECULAR":
+            socket = shader.inputs.get("Specular IOR Level") or shader.inputs.get("Specular")
+            if socket is None:
+                nodes.remove(texture)
+                self.report({'ERROR'}, "This Blender shader has no compatible classic specular control.")
+                return {'CANCELLED'}
+            links.new(texture.outputs["Color"], socket)
+        elif self.kind == "NORMAL":
+            normal = nodes.new("ShaderNodeNormalMap")
+            normal.label = "Classic Tangent Normal"
+            normal["aurora_classic_map"] = self.kind
+            normal.inputs["Strength"].default_value = min(self.strength, 1.0)
+            normal.location = (shader.location.x - 180, shader.location.y - 260)
+            links.new(texture.outputs["Color"], normal.inputs["Color"])
+            bump_node = next((node for node in nodes if node.get("aurora_classic_map") == "BUMP" and node.type == 'BUMP'), None)
+            if bump_node:
+                links.new(normal.outputs["Normal"], bump_node.inputs["Normal"])
+            else:
+                links.new(normal.outputs["Normal"], shader.inputs["Normal"])
+        else:
+            bump = nodes.new("ShaderNodeBump")
+            bump.label = "Classic Bump Height"
+            bump["aurora_classic_map"] = self.kind
+            bump.inputs["Strength"].default_value = self.strength
+            bump.location = (shader.location.x - 180, shader.location.y - 420)
+            links.new(texture.outputs["Color"], bump.inputs["Height"])
+            normal_node = next((node for node in nodes if node.get("aurora_classic_map") == "NORMAL" and node.type == 'NORMAL_MAP'), None)
+            if normal_node:
+                links.new(normal_node.outputs["Normal"], bump.inputs["Normal"])
+            links.new(bump.outputs["Normal"], shader.inputs["Normal"])
+        return {'FINISHED'}
+
+
 class VIEW3D_PT_aurora_texture_studio(Panel):
     bl_space_type='VIEW_3D'; bl_region_type='UI'; bl_category="OpenSim Studio"
     bl_label="Texture Studio · Baking"; bl_options={'DEFAULT_CLOSED'}
@@ -122,8 +197,14 @@ class VIEW3D_PT_aurora_texture_studio(Panel):
         layout.operator("object.aurora_texture_bake", text="Bake Tangent Normal").bake_type="NORMAL"
         layout.operator("object.aurora_texture_bake", text="Bake Emission").bake_type="EMIT"
         layout.operator("image.aurora_bake_save", text="Save Active Bake Image")
+        layout.separator()
+        layout.label(text="Classic OpenSim maps · diffuse, bump, normal, specular")
+        for kind, label in (("DIFFUSE", "Assign Diffuse Map"), ("BUMP", "Assign Bump Map"),
+                            ("NORMAL", "Assign Normal Map"), ("SPECULAR", "Assign Specular Map")):
+            layout.operator("node.aurora_classic_map", text=label).kind = kind
+        layout.label(text="COLLADA exports diffuse. Viewer-specific normal/specular transfer needs a separate material package.")
         layout.label(text="High-poly to low-poly selected-to-active baking remains upcoming.")
 
 
-classes=(IMAGE_OT_aurora_bake_target, OBJECT_OT_aurora_texture_bake,
+classes=(IMAGE_OT_aurora_bake_target, OBJECT_OT_aurora_texture_bake, NODE_OT_aurora_classic_map,
          IMAGE_OT_aurora_bake_save, VIEW3D_PT_aurora_texture_studio)

@@ -52,3 +52,7 @@ Performance Analyzer currently counts source mesh data and uses polygon fan tria
 ## Expansion 09 progress
 
 Archive support only inspects and extracts TAR-form OAR/IAR files. It does not reconstruct region objects, preserve permissions, resolve assets or deploy to a simulator. Extraction uses 20 GiB and 500,000 entry limits.
+
+## Phase 2 implementation progress
+
+Architecture tool currently generates single wall segments with rectangular openings and a Solidify modifier. Map assignment configures Blender nodes only. The existing COLLADA exporter does not yet bundle viewer-specific normal and specular material data for in-world use. No PBR workflow is included.
