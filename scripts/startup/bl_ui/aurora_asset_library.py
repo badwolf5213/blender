@@ -150,10 +150,38 @@ class WM_OT_aurora_asset_metadata(Operator):
         _save(data);return {'FINISHED'}
 
 
+def _blend_objects(self, context):
+    try:
+        path=Path(bpy.path.abspath(self.filepath))
+        if path.suffix.lower()!=".blend" or not path.is_file():return []
+        with bpy.data.libraries.load(str(path),link=False) as (source,target):
+            names=source.objects[:]
+        return [(name,name,"Append this object and its datablock dependencies") for name in names if name]
+    except (OSError,RuntimeError):
+        return []
+
+
 class WM_OT_aurora_asset_import(Operator):
     bl_idname = "wm.aurora_asset_import"
-    bl_label = "Open or Import Asset"
+    bl_label = "Import Asset"
     filepath: StringProperty(subtype='FILE_PATH')
+    object_name:bpy.props.EnumProperty(name="Object from Blender file",items=_blend_objects)
+    link_data:bpy.props.BoolProperty(name="Link data from source file",default=False)
+
+    def invoke(self, context, event):
+        if Path(bpy.path.abspath(self.filepath)).suffix.lower()==".blend":
+            names=_blend_objects(self,context)
+            if not names:
+                self.report({'ERROR'},"Blender file has no objects to append.")
+                return {'CANCELLED'}
+            self.object_name=names[0][0]
+            return context.window_manager.invoke_props_dialog(self,width=500)
+        return self.execute(context)
+
+    def draw(self,context):
+        self.layout.prop(self,"object_name")
+        self.layout.prop(self,"link_data")
+        self.layout.label(text="The current project stays open. Choose one object to append or link.")
 
     def execute(self, context):
         path = Path(bpy.path.abspath(self.filepath))
@@ -163,7 +191,13 @@ class WM_OT_aurora_asset_import(Operator):
         suffix = path.suffix.lower()
         try:
             if suffix == ".blend":
-                bpy.ops.wm.open_mainfile(filepath=str(path))
+                if not self.object_name:raise ValueError("Choose an object to append.")
+                with bpy.data.libraries.load(str(path),link=self.link_data) as (source,target):
+                    if self.object_name not in source.objects:raise ValueError("Selected object is no longer available in the source file.")
+                    target.objects=[self.object_name]
+                imported=next((obj for obj in target.objects if obj),None)
+                if imported is None:raise RuntimeError("Blender did not load the selected object.")
+                context.collection.objects.link(imported)
             elif suffix == ".dae":
                 bpy.ops.wm.collada_import(filepath=str(path))
             elif suffix == ".fbx":
@@ -181,9 +215,7 @@ class WM_OT_aurora_asset_import(Operator):
             elif suffix == ".abc":
                 bpy.ops.wm.alembic_import(filepath=str(path))
             elif suffix in {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".webp", ".bmp", ".tga", ".exr", ".hdr"}:
-                image = bpy.data.images.load(str(path), check_existing=True)
-                if not any(a.type == 'IMAGE_EDITOR' for a in context.screen.areas):
-                    self.report({'INFO'}, "Image loaded into Blender's image data. Open an Image Editor to view it.")
+                bpy.data.images.load(str(path), check_existing=True)
             else:
                 self.report({'WARNING'}, "This asset type is indexed but has no safe import operation yet.")
                 return {'CANCELLED'}
@@ -254,8 +286,14 @@ class VIEW3D_PT_aurora_asset_library(Panel):
             if item.get("description"):box.label(text=item["description"][:80])
             op=box.operator("wm.aurora_asset_metadata",text="Edit Status / Tags / Favorite")
             op.path=item["path"]
-            op = box.operator("wm.aurora_asset_import", text="Open / Import")
-            op.filepath = item["path"]
+            if Path(item["path"]).suffix.lower()==".blend":
+                box.operator_context='INVOKE_DEFAULT'
+                op = box.operator("wm.aurora_asset_import", text="Choose Object from .blend")
+                op.filepath = item["path"]
+                box.operator_context='EXEC_REGION_WIN'
+            else:
+                op = box.operator("wm.aurora_asset_import", text="Import Asset")
+                op.filepath = item["path"]
         if query and not matches:
             layout.label(text="No matching indexed assets.")
         if data.get("errors"):

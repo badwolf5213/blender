@@ -116,3 +116,7 @@ Texture adjustment operates on tagged diffuse maps in Blender shader nodes and i
 ## Offset preview progress
 
 Offset preview creates a new full-size image copy and is limited to 4 megapixels to constrain memory. It visualizes edge seams but does not repair them.
+
+## Asset import safety progress
+
+Asset Library .blend import appends or links one selected object. It does not merge the source collection hierarchy or open the source as a project.

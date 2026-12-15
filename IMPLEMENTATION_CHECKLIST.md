@@ -123,3 +123,7 @@ Texture image adjustment: P. Non-destructive shader-node hue, saturation, value,
 ## Offset preview progress
 
 Seamless texture assistance: P. Offset preview image generation implemented. Seam correction/edge blending and repetition analysis remain outstanding.
+
+## Asset import safety progress
+
+Asset Library Blender project import: P. Object selection, append/link choice and datablock dependency loading. Collection hierarchies and full project merge remain future work.

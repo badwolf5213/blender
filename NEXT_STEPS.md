@@ -137,3 +137,7 @@ Continue texture preview and architecture/recovery depth, plus remaining Avatar,
 ## Offset preview progress
 
 Continue texture editing and material packaging, then implement outstanding architecture, script compiler, archive reconstruction, update integrity and avatar work before testing.
+
+## Asset import safety progress
+
+Continue visual library previews, safe import behavior and remaining module features before beginning testing.

@@ -112,3 +112,7 @@ Non-destructive diffuse adjustment source added. No tests or builds started.
 ## Offset preview progress
 
 Texture offset preview source added. No tests/builds started.
+
+## Asset import safety progress
+
+Safe .blend object import added to Asset Library. No testing or builds started.

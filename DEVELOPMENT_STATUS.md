@@ -136,3 +136,7 @@ Texture Studio now provides non-destructive Hue/Saturation/Value and Brightness/
 ## Offset preview progress
 
 Texture Studio now creates a separate half-tile offset image for seam inspection in the Image Editor. The source image remains unchanged.
+
+## Asset import safety progress
+
+Asset Library .blend import now displays the available objects and appends or links a selected object with its dependencies, leaving the current project open. It no longer opens an asset project over the user’s current scene.

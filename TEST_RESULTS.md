@@ -118,3 +118,7 @@ Color adjustment node graph behavior is untested pending consolidated verificati
 ## Offset preview progress
 
 Image offset behavior remains untested.
+
+## Asset import safety progress
+
+Asset append/link behavior remains untested.
