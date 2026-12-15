@@ -114,3 +114,7 @@ Height conversion and package interoperability remain untested.
 ## Texture adjustment progress
 
 Color adjustment node graph behavior is untested pending consolidated verification.
+
+## Offset preview progress
+
+Image offset behavior remains untested.

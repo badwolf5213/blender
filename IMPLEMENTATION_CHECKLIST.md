@@ -119,3 +119,7 @@ Height-to-normal preparation: P. Height texture conversion to tangent normal and
 ## Texture adjustment progress
 
 Texture image adjustment: P. Non-destructive shader-node hue, saturation, value, brightness and contrast controls. Layer-based painting, masks, recolor selections and pixel editing remain outstanding.
+
+## Offset preview progress
+
+Seamless texture assistance: P. Offset preview image generation implemented. Seam correction/edge blending and repetition analysis remain outstanding.

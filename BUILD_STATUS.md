@@ -108,3 +108,7 @@ Height-to-normal converter added to source. No tests or builds started.
 ## Texture adjustment progress
 
 Non-destructive diffuse adjustment source added. No tests or builds started.
+
+## Offset preview progress
+
+Texture offset preview source added. No tests/builds started.

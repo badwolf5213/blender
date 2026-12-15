@@ -112,3 +112,7 @@ Height-to-normal uses wrapped central differences and a 4 MP limit. Converted ma
 ## Texture adjustment progress
 
 Texture adjustment operates on tagged diffuse maps in Blender shader nodes and is visible in compatible Blender rendering. It does not modify image pixels or guarantee the same appearance in OpenSim after map upload.
+
+## Offset preview progress
+
+Offset preview creates a new full-size image copy and is limited to 4 megapixels to constrain memory. It visualizes edge seams but does not repair them.

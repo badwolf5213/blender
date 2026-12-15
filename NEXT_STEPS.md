@@ -133,3 +133,7 @@ Continue texture preview and map workflow refinements, then complete remaining m
 ## Texture adjustment progress
 
 Continue texture preview and architecture/recovery depth, plus remaining Avatar, script compiler, archive, and signed updater requirements before testing.
+
+## Offset preview progress
+
+Continue texture editing and material packaging, then implement outstanding architecture, script compiler, archive reconstruction, update integrity and avatar work before testing.

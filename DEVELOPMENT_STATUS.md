@@ -132,3 +132,7 @@ Texture Studio now converts a grayscale height/bump map into an OpenGL-style tan
 ## Texture adjustment progress
 
 Texture Studio now provides non-destructive Hue/Saturation/Value and Brightness/Contrast nodes for tagged diffuse maps, with controls in the Shader Editor side panel. The source image remains unchanged and adjustments can be removed.
+
+## Offset preview progress
+
+Texture Studio now creates a separate half-tile offset image for seam inspection in the Image Editor. The source image remains unchanged.

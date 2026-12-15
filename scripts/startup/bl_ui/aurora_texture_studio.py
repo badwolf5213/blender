@@ -393,6 +393,43 @@ class WM_OT_aurora_classic_package_import(Operator):
         return {'FINISHED'}
 
 
+class IMAGE_OT_aurora_offset_preview(Operator):
+    bl_idname="image.aurora_offset_preview"
+    bl_label="Create Seam Offset Preview"
+    bl_description="Create a separate half-tile offset preview to inspect edge seams"
+    bl_options={'REGISTER','UNDO'}
+    @classmethod
+    def poll(cls,context):return bool(context.space_data and context.space_data.type=='IMAGE_EDITOR' and context.space_data.image)
+    def execute(self,context):
+        source=context.space_data.image;width,height=map(int,source.size)
+        if width<2 or height<2 or width*height>4_194_304:
+            self.report({'ERROR'},"Preview requires an image between 2 pixels and 4 megapixels.");return {'CANCELLED'}
+        source_pixels=array('f',[0.0])*(width*height*4);source.pixels.foreach_get(source_pixels)
+        out=bpy.data.images.new(source.name+"_OffsetPreview",width=width,height=height,alpha=True)
+        output=array('f',[0.0])*(width*height*4)
+        shift_x=width//2;shift_y=height//2
+        for y in range(height):
+            sy=(y+shift_y)%height
+            for x in range(width):
+                sx=(x+shift_x)%width
+                src=(sy*width+sx)*4;dst=(y*width+x)*4
+                output[dst:dst+4]=source_pixels[src:src+4]
+        out.pixels.foreach_set(output);out.update()
+        context.space_data.image=out
+        self.report({'INFO'},"Offset preview created as a separate image. Source image was not changed.")
+        return {'FINISHED'}
+
+
+class IMAGE_PT_aurora_texture_studio(Panel):
+    bl_space_type='IMAGE_EDITOR';bl_region_type='UI';bl_category="Texture Studio"
+    bl_label="Texture Preview"
+    @classmethod
+    def poll(cls,context):return modules.enabled("texture") and context.space_data.image is not None
+    def draw(self,context):
+        self.layout.operator("image.aurora_offset_preview",text="Inspect Tile Seams")
+        self.layout.label(text="Creates a separate half-offset image. Original pixels remain unchanged.")
+
+
 class NODE_OT_aurora_texture_adjust(Operator):
     bl_idname="node.aurora_texture_adjust"
     bl_label="Add Non-destructive Texture Color Controls"
@@ -470,6 +507,6 @@ class VIEW3D_PT_aurora_texture_studio(Panel):
         layout.label(text="High-poly to low-poly selected-to-active baking remains upcoming.")
 
 
-classes=(NODE_OT_aurora_texture_adjust, NODE_PT_aurora_texture_adjust, IMAGE_OT_aurora_height_to_normal, WM_OT_aurora_classic_package_export, WM_OT_aurora_classic_package_import,
+classes=(IMAGE_OT_aurora_offset_preview, IMAGE_PT_aurora_texture_studio, NODE_OT_aurora_texture_adjust, NODE_PT_aurora_texture_adjust, IMAGE_OT_aurora_height_to_normal, WM_OT_aurora_classic_package_export, WM_OT_aurora_classic_package_import,
          IMAGE_OT_aurora_bake_target, OBJECT_OT_aurora_texture_bake, NODE_OT_aurora_classic_map,
          IMAGE_OT_aurora_bake_save, VIEW3D_PT_aurora_texture_studio)
