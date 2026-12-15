@@ -83,3 +83,7 @@ Update Manager: P. Public release discovery and version/notes display. Signed pa
 ## Recovery component progress
 
 Component recovery: P. Append a single object and its datablock dependencies from a verified snapshot while preserving the current scene. Full hierarchy relationship restoration, materials-only restore and before/after preview remain outstanding.
+
+## Asset library progress
+
+Asset Library organization: P. Local status labels, editable descriptions, tags and favorites survive rescans. Thumbnail grid, visual preview, category taxonomy and dependency tracking remain pending.

@@ -76,3 +76,7 @@ Release discovery relies on repository tag naming and currently labels channels 
 ## Recovery component progress
 
 Component restore appends an object and Blender-resolved datablock dependencies. It does not restore parent hierarchies, constraints, collection structure, animations or related object sets. The appended recovered object must be reviewed before use.
+
+## Asset library progress
+
+Asset annotations are local path keyed metadata. Moving or renaming a file disconnects its saved tags and approval state until manually reapplied.

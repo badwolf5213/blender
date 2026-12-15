@@ -97,3 +97,7 @@ Continue deeper recovery, asset library, texture, architecture, archive and Git 
 ## Recovery component progress
 
 Continue implementing project timeline comparisons, grouped component restoration and the remaining planned feature modules; do not begin testing until the feature additions are complete.
+
+## Asset library progress
+
+Continue Asset Library thumbnail/preview support and safe Git LFS transfers, then implement remaining texture and architecture features.

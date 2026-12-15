@@ -130,6 +130,26 @@ class WM_OT_aurora_asset_scan(Operator):
         return {'FINISHED'}
 
 
+class WM_OT_aurora_asset_metadata(Operator):
+    bl_idname="wm.aurora_asset_metadata"
+    bl_label="Edit Asset Details"
+    path:StringProperty(name="Asset Path",maxlen=2000)
+    status:bpy.props.EnumProperty(name="Approval",items=[("DRAFT","Draft",""),("APPROVED","Approved",""),("REJECTED","Rejected",""),("ARCHIVED","Archived",""),("PROTECTED","Protected",""),("PREFERRED","Preferred","")],default="DRAFT")
+    tags:StringProperty(name="Tags separated by commas",maxlen=500)
+    favorite:bpy.props.BoolProperty(name="Favorite")
+    description:StringProperty(name="Description",maxlen=800)
+    def invoke(self,context,event):
+        data=_load();meta=data.get("metadata",{}).get(self.path,{})
+        self.status=meta.get("status","DRAFT");self.tags=", ".join(meta.get("tags",[]));self.favorite=meta.get("favorite",False);self.description=meta.get("description","")
+        return context.window_manager.invoke_props_dialog(self,width=520)
+    def draw(self,context):
+        for prop in ("status","tags","favorite","description"):self.layout.prop(self,prop)
+    def execute(self,context):
+        data=_load();metadata=data.setdefault("metadata",{})
+        metadata[self.path]={"status":self.status,"tags":[x.strip()[:48] for x in self.tags.split(",") if x.strip()][:24],"favorite":self.favorite,"description":self.description.strip()}
+        _save(data);return {'FINISHED'}
+
+
 class WM_OT_aurora_asset_import(Operator):
     bl_idname = "wm.aurora_asset_import"
     bl_label = "Open or Import Asset"
@@ -197,6 +217,12 @@ class VIEW3D_PT_aurora_asset_library(Panel):
             layout.label(text="Scanning in background…")
         elif _active_scan and not _active_scan[1].empty():
             indexed, errors = _active_scan[1].get()
+            old={x["path"]:x for x in data.get("assets",[])}
+            metadata=data.get("metadata",{})
+            for item in indexed:
+                previous=old.get(item["path"],{})
+                item.update({k:previous[k] for k in ("favorite","status","tags","description") if k in previous})
+                item.update(metadata.get(item["path"],{}))
             data["assets"] = indexed
             data["errors"] = errors
             _save(data)
@@ -207,6 +233,8 @@ class VIEW3D_PT_aurora_asset_library(Panel):
             context.scene["aurora_asset_query"] = ""
         layout.prop(context.scene, '["aurora_asset_query"]', text="Search")
         query = str(context.scene.get("aurora_asset_query", "")).casefold()
+        if "aurora_asset_favorites_only" not in context.scene:context.scene["aurora_asset_favorites_only"]=False
+        layout.prop(context.scene,'["aurora_asset_favorites_only"]',text="Favorites only")
         row = layout.row(align=True)
         row.label(text=f"Cached assets: {len(assets)}")
         hashes = {}
@@ -216,11 +244,16 @@ class VIEW3D_PT_aurora_asset_library(Panel):
         duplicates = sum(len(group)-1 for group in hashes.values() if len(group)>1)
         if duplicates:
             layout.label(text=f"Possible duplicate files: {duplicates}", icon='DUPLICATE')
-        matches = [item for item in assets if query in item["name"].casefold() or query in item["type"].casefold()]
+        favorites_only=bool(context.scene.get("aurora_asset_favorites_only",False))
+        matches = [item for item in assets if (query in item["name"].casefold() or query in item["type"].casefold() or any(query in tag.casefold() for tag in item.get("tags",[]))) and (not favorites_only or item.get("favorite"))]
         for item in matches[:80]:
             box = layout.box()
             box.label(text=item["name"][:60], icon='FILE')
-            box.label(text=f'{item["type"]} · {item["size"] / 1048576:.2f} MB')
+            box.label(text=f'{item["type"]} · {item["size"] / 1048576:.2f} MB · {item.get("status","DRAFT")}')
+            if item.get("tags"):box.label(text="Tags: "+", ".join(item["tags"][:6]))
+            if item.get("description"):box.label(text=item["description"][:80])
+            op=box.operator("wm.aurora_asset_metadata",text="Edit Status / Tags / Favorite")
+            op.path=item["path"]
             op = box.operator("wm.aurora_asset_import", text="Open / Import")
             op.filepath = item["path"]
         if query and not matches:
@@ -229,5 +262,5 @@ class VIEW3D_PT_aurora_asset_library(Panel):
             layout.label(text=f"Unavailable files or read errors: {len(data['errors'])}", icon='INFO')
 
 
-classes = (WM_OT_aurora_asset_root, WM_OT_aurora_asset_scan, WM_OT_aurora_asset_import,
+classes = (WM_OT_aurora_asset_root, WM_OT_aurora_asset_scan, WM_OT_aurora_asset_metadata, WM_OT_aurora_asset_import,
            VIEW3D_PT_aurora_asset_library)

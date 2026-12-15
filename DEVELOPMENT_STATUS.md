@@ -96,3 +96,7 @@ Expansion 12 initial implementation: read-only release discovery from the author
 ## Recovery component progress
 
 Recovery Manager now supports append-only restoration of one object from a checksum-verified snapshot. The object is appended under a recovered name after creating a new protected checkpoint. The current scene is preserved; parent/constraint relationships and selective material/texture restoration are not reconstructed automatically.
+
+## Asset library progress
+
+Asset Library now persists per-file approval state, favorite, tags and description across index refreshes and supports favorite filtering.

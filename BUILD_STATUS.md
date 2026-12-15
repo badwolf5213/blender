@@ -72,3 +72,7 @@ Update discovery source added. No packaging or release workflows started.
 ## Recovery component progress
 
 Append-only recovery component source added. No tests/builds started.
+
+## Asset library progress
+
+Asset metadata and favorite controls added without builds or packaging.
