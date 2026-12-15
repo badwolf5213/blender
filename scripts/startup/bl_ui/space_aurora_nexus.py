@@ -24,7 +24,7 @@ def info():
         "Underlying build hash: " + decode(bpy.app.build_hash),
         "Build date: " + decode(bpy.app.build_date),
         "Build platform: " + decode(bpy.app.build_platform),
-        "AI: OpenAI Responses API (separate API credentials)",
+        "AI: ChatGPT plan OAuth (preferred) or explicitly authorized separate API key",
         "OpenSim: native static, rigged and fitted COLLADA export",
         "Independent fork; not endorsed by Blender Foundation, Autodesk or OpenAI.",
         "Upstream and third-party notices retained. GNU GPL applies.",
@@ -88,7 +88,8 @@ class WM_OT_nexus_alice_settings(Operator):
         self.layout.prop(self, "greetings")
         self.layout.label(text="Local only. Your name is not automatically sent to OpenAI.")
         self.layout.label(text="API key configured" if credentials.api_key() else "No API key configured")
-        self.layout.operator("wm.nexus_alice_credentials", text="Configure / Remove API Key")
+        self.layout.operator("view3d.aurora_chatgpt", text="Continue with ChatGPT").command="LOGIN"
+        self.layout.operator("wm.nexus_alice_credentials", text="Optional: Configure / Remove API Key")
 
     def execute(self, _context):
         path = _profile_path()

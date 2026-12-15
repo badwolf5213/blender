@@ -69,14 +69,14 @@ try:
 
     with patch.dict(os.environ, {"OPENAI_API_KEY": ""}), patch.object(ai.credentials, "_read", return_value=""):
         try:
-            ai._request([], "fixture-model")
+            ai._request([], "fixture-model", provider="API")
         except RuntimeError as exc:
             assert "OPENAI_API_KEY" in str(exc)
         else:
             raise AssertionError("Missing API key accepted")
     with patch.dict(os.environ, {"OPENAI_API_KEY": "fixture-not-a-real-key"}), patch.object(ai.credentials, "_read", return_value=""):
         with patch.object(ai.urllib.request, "build_opener", return_value=Opener()):
-            assert ai._request([{"role": "user", "content": "test"}], "fixture-model") == "Fixture response"
+            assert ai._request([{"role": "user", "content": "test"}], "fixture-model", provider="API") == "Fixture response"
     with patch.dict(os.environ, {"OPENAI_API_KEY": "fallback"}), patch.object(ai.credentials, "_read", return_value="vault-fixture"):
         assert ai.credentials.api_key() == "vault-fixture"
     print("PASS: credential vault priority, mocked OpenAI response, payload, missing credential; no network or API charges")
@@ -94,7 +94,7 @@ try:
         return result
 
     exporter._export = recording_export
-    for test in ("aurora_opensim_export_test.py", "aurora_opensim_rig_test.py", "aurora_opensim_edge_test.py", "aurora_studio_test.py", "aurora_preflight_test.py", "aurora_alice_actions_test.py"):
+    for test in ("aurora_opensim_export_test.py", "aurora_opensim_rig_test.py", "aurora_opensim_edge_test.py", "aurora_studio_test.py", "aurora_preflight_test.py", "aurora_alice_actions_test.py", "aurora_alice_chatgpt_test.py"):
         runpy.run_path(str(root / "tests/python" / test), run_name="__main__")
         print("PASS:", test)
 

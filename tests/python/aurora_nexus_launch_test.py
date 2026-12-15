@@ -6,7 +6,7 @@ from pathlib import Path
 import bpy
 from bl_ui import aurora_nexus_identity as brand
 
-assert brand.VERSION == "1.0.2"
+assert brand.VERSION == "1.0.3"
 from bl_ui import aurora_alice_credentials as creds
 assert creds._read(creds.TARGET + "/nonexistent-test") == ""
 assert os.environ.get("AURORA_NEXUS_LAUNCHER") == "1"
