@@ -169,3 +169,7 @@ Continue group-level protection and source-of-truth workflows, then finish remai
 ## Architecture assembly progress
 
 Continue architectural alignment/detail tools and remaining roadmap features before the deferred test phase.
+
+## Collection protection progress
+
+Continue protection scope refinements, module implementation and remaining planned features before the deferred test phase.

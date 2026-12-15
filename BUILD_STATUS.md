@@ -144,3 +144,7 @@ Component Protection UI added. No testing/builds started.
 ## Architecture assembly progress
 
 Collection assembly grouping added. No testing/builds started.
+
+## Collection protection progress
+
+Collection-scope protection added. No tests/builds started.

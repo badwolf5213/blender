@@ -168,3 +168,7 @@ Component Protection panel lets the user mark selected objects Protected or Appr
 ## Architecture assembly progress
 
 Architecture panel can group selected generated or existing parts into a named Collection assembly while preserving world transforms.
+
+## Collection protection progress
+
+Protection controls can optionally apply a selected protection state to all objects in the selected objects’ collections, covering multi-object assemblies when the user chooses that scope.

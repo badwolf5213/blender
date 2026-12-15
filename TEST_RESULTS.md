@@ -150,3 +150,7 @@ Protection flag behavior and UI are untested.
 ## Architecture assembly progress
 
 Assembly grouping and world-transform preservation are untested.
+
+## Collection protection progress
+
+Collection-wide protection scope is untested.

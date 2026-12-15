@@ -155,3 +155,7 @@ Source-of-truth protection: P. User-facing per-object protected/approved flags n
 ## Architecture assembly progress
 
 Architecture assembly organization: P. Selected parts can be grouped into a named collection. Parametric constraints, snap/alignment validation and reusable assembly templates remain outstanding.
+
+## Collection protection progress
+
+Collection-level protection: P. Explicit user-selected collection scope now propagates per-object protection flags to collection members. Nested linked collections, shared mesh-user propagation and inherited protection rules remain incomplete.

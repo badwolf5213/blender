@@ -12,6 +12,7 @@ class OBJECT_OT_aurora_protection(Operator):
     bl_options={'REGISTER','UNDO'}
     state:EnumProperty(items=[("PROTECTED","Protected","Block Alice edits"),("APPROVED","Approved","Preserve approved source-of-truth components"),("UNPROTECTED","Unprotected","Allow eligible Alice edits")])
     confirm_unprotect:BoolProperty(name="I understand this permits Alice to edit this component",default=False)
+    include_collection_members:BoolProperty(name="Apply to all objects in selected collections",default=False)
     @classmethod
     def poll(cls,context):return bool(context.selected_objects)
     def invoke(self,context,event):
@@ -20,10 +21,21 @@ class OBJECT_OT_aurora_protection(Operator):
     def draw(self,context):
         self.layout.label(text="Selected protected components may be changed by a later Alice request.",icon='ERROR')
         self.layout.prop(self,"confirm_unprotect")
+        self.layout.prop(self,"include_collection_members")
     def execute(self,context):
         if self.state=="UNPROTECTED" and not self.confirm_unprotect:
             self.report({'ERROR'},"Confirm before removing protection.");return {'CANCELLED'}
-        for obj in context.selected_objects:
+        objects={obj.as_pointer():obj for obj in context.selected_objects}
+        if self.include_collection_members:
+            pending=list(context.selected_objects)
+            seen=set()
+            while pending:
+                current=pending.pop()
+                if current.as_pointer() in seen:continue
+                seen.add(current.as_pointer());objects[current.as_pointer()]=current
+                for collection in current.users_collection:
+                    pending.extend(collection.objects)
+        for obj in objects.values():
             obj["aurora_approval"]=self.state
             obj["aurora_protected"]=self.state in {"PROTECTED","APPROVED"}
         return {'FINISHED'}

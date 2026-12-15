@@ -148,3 +148,7 @@ Protection flags are per-object and are not inherited by child objects, linked c
 ## Architecture assembly progress
 
 Grouping moves selected objects from their current collections into one new collection. Linked/read-only object restrictions and nested assembly merge behavior are not specially handled.
+
+## Collection protection progress
+
+Collection scope flags all objects in collections containing the selected objects, including nested collection contents traversed from those collection members. Review collection membership before applying.
