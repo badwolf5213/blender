@@ -153,3 +153,7 @@ Continue 3D model previews, dependency tracking and remaining roadmap modules be
 ## Door and window progress
 
 Continue architectural detailing and connected building assemblies, plus remaining module expansion before testing.
+
+## Classic map UV progress
+
+Continue per-map transform controls and remaining roadmap feature depth before the requested test phase.

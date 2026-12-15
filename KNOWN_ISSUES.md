@@ -132,3 +132,7 @@ Recently used reflects successful local import operations in the current profile
 ## Door and window progress
 
 Door swing is controlled by rotating the hinge Empty around its local Z axis. Door/window components are geometric blockouts without finish materials or collision/navigation validation.
+
+## Classic map UV progress
+
+Classic map assignments currently share the active mesh UV output with default transforms. Per-map offset, repeat and rotation controls are not implemented.

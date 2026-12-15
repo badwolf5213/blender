@@ -152,3 +152,7 @@ Asset Library records the last successful import time and offers a Recently Used
 ## Door and window progress
 
 Architecture tools now generate framed hinged door panels with a separate swing pivot and window assemblies with frame and glazing. The pivot can be rotated or animated separately.
+
+## Classic map UV progress
+
+Classic diffuse, normal, bump and specular image nodes now receive the mesh UV coordinate output explicitly, both when assigned directly and when restored from a classic materials package.

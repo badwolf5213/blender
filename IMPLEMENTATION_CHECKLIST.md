@@ -139,3 +139,7 @@ Asset recency: P. Last-used timestamp and filter plus modified-time ordering imp
 ## Door and window progress
 
 Architecture openings: P. Hinged door, hinge-side selection, frame, handle and separate pivot object; window frame and glazing. Door clearance, hardware detail, window controls and building-level assembly validation remain outstanding.
+
+## Classic map UV progress
+
+Classic map UV mapping: P. Material map texture nodes use the UV coordinate output. Independent per-map transforms and viewer repeat/offset/rotation sidecar settings remain outstanding.

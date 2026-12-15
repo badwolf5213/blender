@@ -134,3 +134,7 @@ Asset metadata and recent-view behavior remain untested.
 ## Door and window progress
 
 Door pivot transforms and architecture geometry remain untested.
+
+## Classic map UV progress
+
+UV mapping in classic map graphs is untested.

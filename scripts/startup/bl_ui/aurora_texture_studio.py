@@ -118,6 +118,13 @@ def _active_image(context):
     return None
 
 
+def _connect_uv(nodes,links,texture):
+    coordinate=next((n for n in nodes if n.get("aurora_classic_uv")),None)
+    if coordinate is None:
+        coordinate=nodes.new("ShaderNodeTexCoord");coordinate.label="OpenSim UV Coordinates";coordinate["aurora_classic_uv"]=True
+    links.new(coordinate.outputs["UV"],texture.inputs["Vector"])
+
+
 class NODE_OT_aurora_classic_map(Operator):
     bl_idname = "node.aurora_classic_map"
     bl_label = "Assign Classic Texture Map"
@@ -157,6 +164,7 @@ class NODE_OT_aurora_classic_map(Operator):
         texture.image = image
         texture.label = {"DIFFUSE":"Diffuse Color", "BUMP":"Bump Height", "NORMAL":"Tangent Normal", "SPECULAR":"Specular"}[self.kind]
         texture["aurora_classic_map"] = self.kind
+        _connect_uv(nodes,links,texture)
         texture.location = (shader.location.x - 420, shader.location.y - 160 * len(nodes))
         if self.kind == "DIFFUSE":
             links.new(texture.outputs["Color"], shader.inputs["Base Color"])
@@ -238,6 +246,7 @@ class IMAGE_OT_aurora_height_to_normal(Operator):
             if shader is None:raise ValueError("Active material has no Principled shader.")
             for old in [n for n in nodes if n.get("aurora_classic_map")=="NORMAL"]:nodes.remove(old)
             tex=nodes.new("ShaderNodeTexImage");tex.image=normal;tex.label="Converted Tangent Normal";tex["aurora_classic_map"]="NORMAL"
+            _connect_uv(nodes,links,tex)
             normal_node=nodes.new("ShaderNodeNormalMap");normal_node.label="Classic Tangent Normal"
             links.new(tex.outputs["Color"],normal_node.inputs["Color"])
             bump_node=next((n for n in nodes if n.get("aurora_classic_map")=="BUMP" and n.type=='BUMP'),None)
@@ -373,6 +382,7 @@ class WM_OT_aurora_classic_package_import(Operator):
                     image.colorspace_settings.name='sRGB' if role=='DIFFUSE' else 'Non-Color'
                     for old in [n for n in nodes if n.type=='TEX_IMAGE' and n.get("aurora_classic_map")==role]:nodes.remove(old)
                     tex=nodes.new("ShaderNodeTexImage");tex.image=image;tex.label="Classic "+role.title();tex["aurora_classic_map"]=role
+                    _connect_uv(nodes,links,tex)
                     if role=="DIFFUSE":links.new(tex.outputs["Color"],shader.inputs["Base Color"])
                     elif role=="SPECULAR":
                         socket=shader.inputs.get("Specular IOR Level") or shader.inputs.get("Specular")
