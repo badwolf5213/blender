@@ -51,3 +51,7 @@ Integrated Asset Library: P. Local/mounted root selection, background file index
 ## Phase 2 implementation progress
 
 Texture Studio: P. Native bake target creation and AO/diffuse/normal/emission bake/save actions. Nondestructive layer editing, recoloring, seamless tiling, derived maps and atlas baking remain outstanding. LSL Script Studio: P. Text file editing, save/open and structural diagnostics. Syntax highlighting, completion, external compiler integration and deployment are outstanding.
+
+## Expansion 10 progress
+
+Performance Analyzer: P. Source scene geometry/material counts, file image availability and dimensions, duplicate path hints and estimated uncompressed RGBA memory. No LOD/physics analysis, GPU measurement or simulator estimates.

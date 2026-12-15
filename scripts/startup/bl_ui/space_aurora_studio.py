@@ -14,6 +14,7 @@ from . import aurora_recovery as recovery
 from . import aurora_asset_library as asset_library
 from . import aurora_lsl_studio as lsl_studio
 from . import aurora_texture_studio as texture_studio
+from . import aurora_performance as performance
 
 PROFILES = (
     ('STANDARD', "Standard Blender", "Original Blender interface; hide Studio tool panels"),
@@ -571,7 +572,7 @@ class VIEW3D_PT_aurora_studio_opensim(_StudioPanel, Panel):
 
 
 classes = (
-    *modules.classes, *recovery.classes, *asset_library.classes, *lsl_studio.classes, *texture_studio.classes, VIEW3D_OT_aurora_studio_profile, VIEW3D_OT_aurora_studio_workspace, MESH_OT_aurora_studio_primitive,
+    *modules.classes, *recovery.classes, *asset_library.classes, *lsl_studio.classes, *texture_studio.classes, *performance.classes, VIEW3D_OT_aurora_studio_profile, VIEW3D_OT_aurora_studio_workspace, MESH_OT_aurora_studio_primitive,
     OBJECT_OT_aurora_studio_modifier, MESH_OT_aurora_studio_selection,
     OBJECT_OT_aurora_studio_material, MESH_OT_aurora_studio_uv_project,
     VIEW3D_PT_aurora_studio, VIEW3D_PT_aurora_studio_create,

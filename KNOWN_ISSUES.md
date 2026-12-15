@@ -44,3 +44,7 @@ Asset Library importer operators depend on Blender version and installed format 
 ## Phase 2 implementation progress
 
 LSL diagnostics are lexical hints and do not compile LSL/OSSL or certify grid compatibility. Texture Studio currently exposes a limited Cycles baking workflow; it does not implement image layers, painting, recoloring or automatic texture-map estimation.
+
+## Expansion 10 progress
+
+Performance Analyzer currently counts source mesh data and uses polygon fan triangulation as a triangle estimate. It does not include evaluated modifiers, GPU compression, render batches, LOD, physics or simulator load. Duplicate image detection compares normalized path strings, not image content.

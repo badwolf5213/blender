@@ -65,3 +65,7 @@ Continue Asset Library implementation with persistent user metadata, thumbnail g
 ## Phase 2 implementation progress
 
 Continue implementation with architectural building tools and performance analysis. Then add archive handling and migration/update workflows. Keep the consolidated test phase deferred until all roadmap features have been added.
+
+## Expansion 10 progress
+
+Continue with parametric architectural tools, safe archive inspection and interchange migration. Complete missing Asset Library and Texture Studio workflows before starting the consolidated test phase.

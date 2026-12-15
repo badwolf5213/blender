@@ -18,3 +18,5 @@ Last source update: Phase 2 recovery milestone.
 
 | Texture Studio | Partial implementation | Deferred | Blender Cycles and images | Image editing, map generation, advanced bakes |
 | LSL Script Studio | Partial implementation | Deferred | Blender text datablocks | Syntax service, compiler, grid validation |
+
+| Performance Analyzer | Partial implementation | Deferred | Blender scene data | Evaluated geometry, texture content duplicates, LOD/physics |

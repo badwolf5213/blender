@@ -16,8 +16,9 @@ MODULES = {
     "assets": {"label": "Integrated Asset Library", "version": "0.1.0", "dependencies": ()},
     "lsl": {"label": "LSL Script Studio", "version": "0.1.0", "dependencies": ()},
     "texture": {"label": "Texture Studio", "version": "0.1.0", "dependencies": ()},
+    "performance": {"label": "Performance Analyzer", "version": "0.1.0", "dependencies": ()},
 }
-DEFAULTS = {"modeling": True, "alice": True, "github": True, "recovery": True, "assets": True, "lsl": True, "texture": True}
+DEFAULTS = {"modeling": True, "alice": True, "github": True, "recovery": True, "assets": True, "lsl": True, "texture": True, "performance": True}
 
 
 def _path():

@@ -46,3 +46,7 @@ No tests run for Asset Library, Recovery Manager or Module Manager, per Nikki re
 ## Phase 2 implementation progress
 
 Per Nikki, no testing has started for current Phase 2 modules. Blender API compatibility and interactive behavior remain unverified.
+
+## Expansion 10 progress
+
+No tests run for Phase 2 modules. Performance calculations are unverified in Blender runtime.

@@ -64,3 +64,7 @@ Phase 2 Expansion 03 implementation started. Asset Library stores configurable l
 ## Phase 2 implementation progress
 
 Expansion 06 initial tools: Texture Studio can create and assign UV bake images, run native AO/diffuse/normal/emission baking, and save the active baked image. Expansion 07 initial tools: LSL Script Studio can create/open/save source and run conservative delimiter/default-state checks. These are not grid compiler or advanced image editor replacements.
+
+## Expansion 10 progress
+
+Expansion 10 initial implementation: Performance Analyzer reports actual source mesh object, unique mesh, vertex, polygon, triangle and material counts; file image dimensions; unloaded images; duplicate paths; and a labeled 4-byte-per-pixel decoded image estimate. It does not estimate land impact or viewer draw calls.
