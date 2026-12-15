@@ -1,0 +1,7 @@
+# Windows native prerelease builds
+
+The Aurora Windows native build workflow checks out the exact feature-branch source revision, fetches its pinned Windows library submodule, compiles and installs it using CMake and Visual Studio 2022, and runs the smoke suite inside the installed application without source overlay. It creates a portable ZIP and an unsigned per-user setup EXE, then silently installs the EXE in a disposable directory and reruns tests. Only a successful build and installer test can reach the prerelease publishing job.
+
+Download only from this fork's Releases page, not upstream. The portable ZIP is the safest first test. The setup uses a separate per-commit folder beneath LocalAppData/Programs/Aurora/blender; no file association changes. The software may still share settings with other installations of the same upstream version; keep backups of preferences and project files. These are experimental prereleases, not official upstream releases or production-certified packages. Live OpenSim viewer compatibility and live OpenAI API calls require separate validation. The build uses default native feature settings, with precompiled CUDA/HIP/oneAPI kernels disabled; GPU feature parity with official builds is not established. No API key is embedded in the packages. Source and licensing details are included.
+
+A build failure or timeout publishes nothing. Follow Actions logs to diagnose failures. The complete source build can exceed hosted runner disk, RAM, or duration limits; no installer is available until a build actually completes.

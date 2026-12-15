@@ -13,12 +13,23 @@ import bpy
 import bl_ui
 
 root = Path(os.environ["AURORA_TEST_ROOT"])
-bl_ui.__path__.insert(0, str(root / "scripts/startup/bl_ui"))
+bundled = os.environ.get("AURORA_TEST_BUNDLED") == "1"
+if not bundled:
+    bl_ui.__path__.insert(0, str(root / "scripts/startup/bl_ui"))
 modules = [importlib.import_module("bl_ui." + name) for name in
            ("io_aurora_opensim", "space_aurora_ai")]
-for module in modules:
-    for cls in module.classes:
-        bpy.utils.register_class(cls)
+if bundled:
+    for module in modules:
+        expected = root / "scripts/startup/bl_ui" / (module.__name__.split(".")[-1] + ".py")
+        assert Path(module.__file__).resolve() != expected.resolve(), "Source overlay used instead of installed module"
+        assert Path(module.__file__).read_bytes() == expected.read_bytes(), "Installed module differs from committed source"
+        for cls in module.classes:
+            assert cls.is_registered, cls.__name__
+    print("PASS: built-in modules registered automatically from installed application")
+else:
+    for module in modules:
+        for cls in module.classes:
+            bpy.utils.register_class(cls)
 
 try:
     exporter, ai = modules
@@ -77,7 +88,8 @@ try:
         print("PASS:", test)
 
 finally:
-    for module in reversed(modules):
-        for cls in reversed(module.classes):
-            bpy.utils.unregister_class(cls)
-print("PASS: operator unregistration")
+    if not bundled:
+        for module in reversed(modules):
+            for cls in reversed(module.classes):
+                bpy.utils.unregister_class(cls)
+        print("PASS: operator unregistration")

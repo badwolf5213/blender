@@ -1,0 +1,126 @@
+name: Aurora Windows native build and prerelease
+on:
+  push:
+    branches: [aurora-ai-native]
+    paths:
+      - '.github/workflows/aurora-windows-release.yml'
+      - 'build_files/aurora/**'
+      - 'scripts/startup/bl_ui/**'
+      - 'tests/python/aurora_*.py'
+      - 'source/**'
+      - 'CMakeLists.txt'
+      - '.gitmodules'
+      - 'lib/windows_x64'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: aurora-windows-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/aurora-ai-native'
+    runs-on: windows-2022
+    timeout-minutes: 350
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      AURORA_TEST_ROOT: ${{ github.workspace }}
+      AURORA_TEST_BUNDLED: "1"
+      AURORA_DAE_FIXTURES: ${{ runner.temp }}/aurora-build-dae
+      OPENAI_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: true
+          persist-credentials: false
+      - name: Fetch pinned Windows build dependencies
+        run: |
+          git config --local submodule.lib/windows_x64.update checkout
+          git lfs install --local
+          git submodule update --init --progress lib/windows_x64
+          if ($LASTEXITCODE) { throw "Dependency checkout failed" }
+          git -C lib/windows_x64 lfs pull
+          if ($LASTEXITCODE) { throw "Dependency LFS fetch failed" }
+          git submodule status lib/windows_x64
+          Get-PSDrive -PSProvider FileSystem
+      - name: Configure and compile exact source revision
+        run: |
+          $build = Join-Path $env:RUNNER_TEMP 'aurora-build'
+          $stage = Join-Path $env:RUNNER_TEMP 'aurora-stage'
+          cmake -S . -B "$build" -G "Visual Studio 17 2022" -A x64 "-DCMAKE_INSTALL_PREFIX=$stage" -DWITH_PYTHON=ON -DWITH_PYTHON_INSTALL=ON -DWITH_CYCLES_CUDA_BINARIES=OFF -DWITH_CYCLES_HIP_BINARIES=OFF -DWITH_CYCLES_ONEAPI_BINARIES=OFF
+          if ($LASTEXITCODE) { throw "CMake configure failed" }
+          cmake --build "$build" --config Release --target INSTALL --parallel 2
+          if ($LASTEXITCODE) { throw "Native source compilation or installation failed" }
+          if (!(Test-Path "$stage/blender.exe")) { throw "Native executable not found in install tree" }
+      - name: Test actual custom application before packaging
+        run: |
+          $binary = Join-Path $env:RUNNER_TEMP 'aurora-stage/blender.exe'
+          & $binary --background --factory-startup --python-exit-code 1 --python tests/python/aurora_native_smoke.py
+          if ($LASTEXITCODE) { throw "Bundled application tests failed" }
+      - name: Build portable ZIP and Windows setup EXE
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP 'aurora-stage'
+          $out = Join-Path $env:GITHUB_WORKSPACE 'aurora-dist'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $commit = $env:GITHUB_SHA.Substring(0,12)
+          Copy-Item AURORA_AI_NATIVE.md,AURORA_OPENSIM_COLLADA.md,COPYING $stage
+          @"
+          Aurora native prerelease
+          Source commit: $env:GITHUB_SHA
+          Source: https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_SHA
+          Built from the custom fork. No bridge required.
+          Experimental, unsigned; use test assets and keep your existing installation.
+          AI uses your own OPENAI_API_KEY; live OpenSim upload and API credentials not certified.
+          GPU kernel binaries are not precompiled in this CI build.
+          "@ | Set-Content -Encoding UTF8 "$stage/AURORA-BUILD.txt"
+          $zip = Join-Path $out 'Aurora-blender-Windows-x64-Portable.zip'
+          tar.exe -a -cf "$zip" -C "$stage" .
+          if ($LASTEXITCODE) { throw "Portable ZIP failed" }
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
+          if (!(Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE) { throw "Inno Setup installation failed" }
+          }
+          & $iscc "/DAppVersion=5.4.0" "/DCommitId=$commit" "/DStagePath=$stage" "/DOutputPath=$out" build_files/aurora/windows-installer.iss
+          if ($LASTEXITCODE) { throw "Setup compilation failed" }
+          if (!(Test-Path "$out/Aurora-blender-Windows-x64-Setup.exe")) { throw "Setup executable missing" }
+      - name: Verify setup by silent install and smoke test
+        run: |
+          $out = Join-Path $env:GITHUB_WORKSPACE 'aurora-dist'
+          $dest = Join-Path $env:RUNNER_TEMP 'aurora-installer-test'
+          $setup = Join-Path $out 'Aurora-blender-Windows-x64-Setup.exe'
+          $proc = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',("/DIR=" + '"' + $dest + '"')) -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Installer returned $($proc.ExitCode)" }
+          $binary = Join-Path $dest 'blender.exe'
+          if (!(Test-Path $binary)) { throw "Installed executable missing" }
+          & $binary --background --factory-startup --python-exit-code 1 --python tests/python/aurora_native_smoke.py
+          if ($LASTEXITCODE) { throw "Installed application tests failed" }
+          Get-ChildItem "$out/*.exe","$out/*.zip" | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content -Encoding ascii "$out/SHA256SUMS.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora-blender-windows-x64
+          path: aurora-dist/*
+          if-no-files-found: error
+          compression-level: 0
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: aurora-blender-windows-x64
+          path: dist
+      - name: Publish tested binaries as GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          tag="aurora-windows-${GITHUB_SHA:0:12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Aurora Blender Windows x64 Preview ${GITHUB_SHA:0:12}" --notes "Built and tested from this fork's exact source revision. Includes built-in Aurora AI and OpenSim static, rigged and fitted COLLADA export. Unsigned experimental binaries. Live API and in-world OpenSim tests are not complete. GPU kernel binaries are not precompiled. Use side-by-side with existing installations." ./*.exe ./*.zip SHA256SUMS.txt
