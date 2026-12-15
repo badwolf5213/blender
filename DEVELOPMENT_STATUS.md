@@ -148,3 +148,7 @@ Asset Library displays generated thumbnails for indexed image files in its brows
 ## Recent asset view progress
 
 Asset Library records the last successful import time and offers a Recently Used filter; indexed files can also be reviewed in newest-modified order.
+
+## Door and window progress
+
+Architecture tools now generate framed hinged door panels with a separate swing pivot and window assemblies with frame and glazing. The pivot can be rotated or animated separately.

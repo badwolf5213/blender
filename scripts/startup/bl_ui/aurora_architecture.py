@@ -88,10 +88,9 @@ class VIEW3D_PT_aurora_architecture(Panel):
         self.layout.label(text="Creates a UV-mapped wall surface with a Solidify thickness modifier.")
         for kind,label in (("STAIRS","Create Stairs"),("GABLE_ROOF","Create Gable Roof"),("RAILING","Create Railing")):
             self.layout.operator("mesh.aurora_arch_component",text=label).kind=kind
-        self.layout.label(text="Door/window framing and full building assemblies are still to come.")
+        self.layout.operator("mesh.aurora_arch_door_window",text="Create Hinged Door / Window")
+        self.layout.label(text="Door includes a separate pivot object for opening animation.")
 
-
-classes=(MESH_OT_aurora_arch_wall,MESH_OT_aurora_arch_component,VIEW3D_PT_aurora_architecture)
 
 class MESH_OT_aurora_arch_component(Operator):
     bl_idname="mesh.aurora_arch_component"
@@ -142,3 +141,65 @@ class MESH_OT_aurora_arch_component(Operator):
             for obj in created:bpy.data.objects.remove(obj,do_unlink=True)
             self.report({'ERROR'},str(exc)[:200]);return {'CANCELLED'}
         return {'FINISHED'}
+
+class MESH_OT_aurora_arch_door_window(Operator):
+    bl_idname="mesh.aurora_arch_door_window"
+    bl_label="Create Architectural Door or Window"
+    bl_options={'REGISTER','UNDO'}
+    kind:EnumProperty(items=[("DOOR","Hinged Door",""),("WINDOW","Window","" )],default="DOOR")
+    name:StringProperty(name="Name",maxlen=63)
+    width:FloatProperty(name="Opening Width",default=1,min=.3,max=20,unit='LENGTH')
+    height:FloatProperty(name="Opening Height",default=2.1,min=.3,max=30,unit='LENGTH')
+    thickness:FloatProperty(name="Panel Thickness",default=.08,min=.02,max=1,unit='LENGTH')
+    frame:FloatProperty(name="Frame Width",default=.1,min=.02,max=1,unit='LENGTH')
+    swing:EnumProperty(items=[("LEFT","Hinge Left",""),("RIGHT","Hinge Right","")],default="LEFT")
+    def invoke(self,context,event):
+        self.name="Door" if self.kind=="DOOR" else "Window"
+        return context.window_manager.invoke_props_dialog(self,width=440)
+    def draw(self,context):
+        layout=self.layout;layout.prop(self,"kind");layout.prop(self,"name")
+        layout.prop(self,"width");layout.prop(self,"height");layout.prop(self,"thickness");layout.prop(self,"frame")
+        if self.kind=="DOOR":layout.prop(self,"swing")
+    def execute(self,context):
+        if self.width<=2*self.frame or self.height<=self.frame:
+            self.report({'ERROR'},"Opening dimensions must exceed the frame dimensions.");return {'CANCELLED'}
+        if self.kind=="WINDOW" and self.height*.55<=self.frame:
+            self.report({'ERROR'},"Window frame is too large for the selected height.");return {'CANCELLED'}
+        origin=context.scene.cursor.location.copy();created=[]
+        half=self.width/2;f=self.frame;depth=self.thickness
+        def cube(label,loc,dimensions):
+            bpy.ops.mesh.primitive_cube_add(size=1,location=loc)
+            obj=context.object;obj.name=label;obj.dimensions=dimensions
+            bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+            obj["aurora_arch_type"]=self.kind.lower();created.append(obj);return obj
+        try:
+            cube(self.name+" Frame Left",origin+Vector((-half+f/2,0,self.height/2)),(f,depth,self.height))
+            cube(self.name+" Frame Right",origin+Vector((half-f/2,0,self.height/2)),(f,depth,self.height))
+            cube(self.name+" Frame Top",origin+Vector((0,0,self.height-f/2)),(self.width-2*f,depth,f))
+            if self.kind=="DOOR":
+                hinge=bpy.data.objects.new(self.name+" Hinge Pivot",None);context.collection.objects.link(hinge);created.append(hinge)
+                hinge.empty_display_type='PLAIN_AXES';hinge.empty_display_size=.25
+                hinge.location=origin+Vector((-half+f,0,0) if self.swing=="LEFT" else (half-f,0,0))
+                width=self.width-2*f;height=self.height-f
+                door=cube(self.name+" Panel",origin+Vector((0,0,height/2)),(width,depth*.45,height))
+                door.parent=hinge
+                door.location=Vector((width/2 if self.swing=="LEFT" else -width/2,0,height/2))
+                handle=cube(self.name+" Handle",origin+Vector((0,0,0)),(f*.65,depth*.7,f*.65));handle.parent=door
+                handle.location=Vector((width/2-f if self.swing=="LEFT" else -width/2+f,-depth*.45, height*.52))
+                hinge["aurora_arch_type"]="door_pivot"
+            else:
+                bottom=self.height*.45
+                cube(self.name+" Frame Bottom",origin+Vector((0,0,bottom)),(self.width-2*f,depth,f))
+                glass=cube(self.name+" Glazing",origin+Vector((0,0,(self.height+bottom)/2)),(self.width-2*f*.8,depth*.2,self.height-bottom-f))
+                glass["aurora_arch_type"]="window_glazing"
+            for obj in created:obj["aurora_dimensions"]=[self.width,depth,self.height]
+        except Exception as exc:
+            for obj in created:
+                if obj.name in bpy.data.objects:bpy.data.objects.remove(obj,do_unlink=True)
+            self.report({'ERROR'},str(exc)[:240]);return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+classes=(MESH_OT_aurora_arch_wall,MESH_OT_aurora_arch_component,
+         MESH_OT_aurora_arch_door_window,VIEW3D_PT_aurora_architecture)
+

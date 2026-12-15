@@ -130,3 +130,7 @@ Thumbnail behavior is untested.
 ## Recent asset view progress
 
 Asset metadata and recent-view behavior remain untested.
+
+## Door and window progress
+
+Door pivot transforms and architecture geometry remain untested.

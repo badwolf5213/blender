@@ -149,3 +149,7 @@ Continue 3D asset previews, collections and repository transfer UI, plus remaini
 ## Recent asset view progress
 
 Continue 3D model previews, dependency tracking and remaining roadmap modules before testing.
+
+## Door and window progress
+
+Continue architectural detailing and connected building assemblies, plus remaining module expansion before testing.

@@ -135,3 +135,7 @@ Asset Library thumbnails: P. Image-file previews available in the panel. Model t
 ## Recent asset view progress
 
 Asset recency: P. Last-used timestamp and filter plus modified-time ordering implemented. Recently added record distinct from filesystem modification and cross-location sync remain outstanding.
+
+## Door and window progress
+
+Architecture openings: P. Hinged door, hinge-side selection, frame, handle and separate pivot object; window frame and glazing. Door clearance, hardware detail, window controls and building-level assembly validation remain outstanding.

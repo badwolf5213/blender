@@ -124,3 +124,7 @@ Image thumbnail display added. No tests/builds started.
 ## Recent asset view progress
 
 Asset recency controls added. No tests/builds started.
+
+## Door and window progress
+
+Door and window generators added. No tests/builds started.
