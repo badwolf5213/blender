@@ -47,3 +47,7 @@ Project Version / Recovery Manager: P. Named manual snapshots, configurable time
 ## Expansion 03 progress
 
 Integrated Asset Library: P. Local/mounted root selection, background file index, metadata cache, search, offline reporting, duplicate hash hints and native import actions for common mesh/image formats. No thumbnails, favorites/tags, collections, previews, dependency graphs, Git LFS transfers or OAR/IAR extraction.
+
+## Phase 2 implementation progress
+
+Texture Studio: P. Native bake target creation and AO/diffuse/normal/emission bake/save actions. Nondestructive layer editing, recoloring, seamless tiling, derived maps and atlas baking remain outstanding. LSL Script Studio: P. Text file editing, save/open and structural diagnostics. Syntax highlighting, completion, external compiler integration and deployment are outstanding.

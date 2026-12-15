@@ -14,8 +14,10 @@ MODULES = {
     "github": {"label": "GitHub Workspace", "version": "1.0.5", "dependencies": ()},
     "recovery": {"label": "Project Version and Recovery", "version": "0.1.0", "dependencies": ()},
     "assets": {"label": "Integrated Asset Library", "version": "0.1.0", "dependencies": ()},
+    "lsl": {"label": "LSL Script Studio", "version": "0.1.0", "dependencies": ()},
+    "texture": {"label": "Texture Studio", "version": "0.1.0", "dependencies": ()},
 }
-DEFAULTS = {"modeling": True, "alice": True, "github": True, "recovery": True, "assets": True}
+DEFAULTS = {"modeling": True, "alice": True, "github": True, "recovery": True, "assets": True, "lsl": True, "texture": True}
 
 
 def _path():

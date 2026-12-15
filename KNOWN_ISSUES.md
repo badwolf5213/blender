@@ -40,3 +40,7 @@ Recovery snapshots are full compressed .blend copies and may consume substantial
 ## Expansion 03 progress
 
 Asset Library importer operators depend on Blender version and installed format support. Metadata is cached locally and not encrypted. Hashing is limited to files up to 128 MiB, so duplicate detection excludes larger files. Indexed scripts and archives are never executed or extracted. No thumbnail generation, favorite/tag metadata or network credential handling yet.
+
+## Phase 2 implementation progress
+
+LSL diagnostics are lexical hints and do not compile LSL/OSSL or certify grid compatibility. Texture Studio currently exposes a limited Cycles baking workflow; it does not implement image layers, painting, recoloring or automatic texture-map estimation.

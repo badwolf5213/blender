@@ -15,3 +15,6 @@ Last source update: Phase 2 recovery milestone.
 | Texture Studio | Not started | Deferred | Image editor and baking APIs | Nondestructive image tools and material maps |
 | LSL Script Studio | Not started | Deferred | Text editor and external compiler integration | Editing, syntax, diagnostics |
 | Architecture Tools | Not started | Deferred | Mesh generation and geometry nodes | Parametric buildings |
+
+| Texture Studio | Partial implementation | Deferred | Blender Cycles and images | Image editing, map generation, advanced bakes |
+| LSL Script Studio | Partial implementation | Deferred | Blender text datablocks | Syntax service, compiler, grid validation |

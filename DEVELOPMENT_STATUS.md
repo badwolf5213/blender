@@ -60,3 +60,7 @@ Phase 2 Expansion 02 implementation started: local project-version manager adds 
 ## Expansion 03 progress
 
 Phase 2 Expansion 03 implementation started. Asset Library stores configurable local/mounted roots, indexes supported extensions in a background worker, caches file metadata and hashes modest-size files for duplicate hints, searches cached names/types, reports offline roots and provides native import actions for supported Blender formats. Archive/script records are metadata only.
+
+## Phase 2 implementation progress
+
+Expansion 06 initial tools: Texture Studio can create and assign UV bake images, run native AO/diffuse/normal/emission baking, and save the active baked image. Expansion 07 initial tools: LSL Script Studio can create/open/save source and run conservative delimiter/default-state checks. These are not grid compiler or advanced image editor replacements.
