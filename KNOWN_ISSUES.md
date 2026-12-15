@@ -104,3 +104,7 @@ Context import replaces notes, standards and decisions for the selected current 
 ## Classic materials package progress
 
 Classic package uses object/material names to match imported materials. It packages an existing DAE rather than exporting geometry itself. Viewer-specific normal/specular face assignments must be applied in a compatible viewer after texture upload. Height/bump maps are included for Blender but the classic viewer map slot expects tangent normal data. No PBR workflow is used.
+
+## Height map conversion progress
+
+Height-to-normal uses wrapped central differences and a 4 MP limit. Converted map appearance requires preview and strength tuning. The viewer workflow still requires uploading and assigning the normal map in-world.

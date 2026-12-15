@@ -4,6 +4,8 @@ import bpy
 import hashlib
 import json
 import os
+import math
+from array import array
 from pathlib import Path
 import re
 import shutil
@@ -192,6 +194,61 @@ class NODE_OT_aurora_classic_map(Operator):
 
 
 
+class IMAGE_OT_aurora_height_to_normal(Operator):
+    bl_idname="image.aurora_height_to_normal"
+    bl_label="Convert Height Map to Tangent Normal"
+    bl_description="Generate an OpenGL-style tangent normal texture from a grayscale height map without changing the source"
+    bl_options={'REGISTER','UNDO'}
+    filepath:StringProperty(name="Height Map",subtype='FILE_PATH')
+    strength:bpy.props.FloatProperty(name="Relief Strength",min=0.01,max=8,default=2)
+    def invoke(self,context,event):context.window_manager.fileselect_add(self);return {'RUNNING_MODAL'}
+    def execute(self,context):
+        obj=context.object
+        if not obj or obj.type!='MESH' or not obj.active_material:
+            self.report({'ERROR'},"Select an object with an active material first.");return {'CANCELLED'}
+        try:
+            source=bpy.data.images.load(bpy.path.abspath(self.filepath),check_existing=True)
+            width,height=map(int,source.size)
+            if width<2 or height<2 or width*height>4_194_304:raise ValueError("Height map must be at least 2×2 and no larger than 4 megapixels.")
+            source.colorspace_settings.name='Non-Color'
+            pixels=array('f',[0.0])*(width*height*4);source.pixels.foreach_get(pixels)
+            output=array('f',[0.0])*(width*height*4)
+            strength=self.strength
+            def gray(x,y):
+                i=((y%height)*width+(x%width))*4
+                return 0.2126*pixels[i]+0.7152*pixels[i+1]+0.0722*pixels[i+2]
+            for y in range(height):
+                for x in range(width):
+                    dx=(gray(x+1,y)-gray(x-1,y))*strength
+                    dy=(gray(x,y+1)-gray(x,y-1))*strength
+                    nx,ny,nz=-dx,-dy,2.0
+                    inv=1.0/math.sqrt(nx*nx+ny*ny+nz*nz)
+                    i=(y*width+x)*4
+                    output[i]=nx*inv*.5+.5;output[i+1]=ny*inv*.5+.5;output[i+2]=nz*inv*.5+.5;output[i+3]=1.0
+            normal=bpy.data.images.new(source.name+"_TangentNormal",width=width,height=height,alpha=True)
+            normal.colorspace_settings.name='Non-Color';normal.pixels.foreach_set(output);normal.update()
+            target=Path(bpy.path.abspath(self.filepath)).with_name(Path(self.filepath).stem+"_Normal.png")
+            if target.exists():
+                bpy.data.images.remove(normal)
+                raise ValueError("Normal-map output already exists. Rename or move it before converting.")
+            normal.filepath_raw=str(target);normal.file_format='PNG';normal.save()
+            mat=obj.active_material;mat.use_nodes=True
+            nodes=mat.node_tree.nodes;links=mat.node_tree.links
+            shader=next((n for n in nodes if n.type=='BSDF_PRINCIPLED'),None)
+            if shader is None:raise ValueError("Active material has no Principled shader.")
+            for old in [n for n in nodes if n.get("aurora_classic_map")=="NORMAL"]:nodes.remove(old)
+            tex=nodes.new("ShaderNodeTexImage");tex.image=normal;tex.label="Converted Tangent Normal";tex["aurora_classic_map"]="NORMAL"
+            normal_node=nodes.new("ShaderNodeNormalMap");normal_node.label="Classic Tangent Normal"
+            links.new(tex.outputs["Color"],normal_node.inputs["Color"])
+            bump_node=next((n for n in nodes if n.get("aurora_classic_map")=="BUMP" and n.type=='BUMP'),None)
+            if bump_node:links.new(normal_node.outputs["Normal"],bump_node.inputs["Normal"])
+            else:links.new(normal_node.outputs["Normal"],shader.inputs["Normal"])
+        except (OSError,RuntimeError,ValueError,OverflowError) as exc:
+            self.report({'ERROR'},str(exc)[:240]);return {'CANCELLED'}
+        self.report({'INFO'},"Normal map saved alongside source as "+target.name)
+        return {'FINISHED'}
+
+
 class WM_OT_aurora_classic_package_export(Operator):
     bl_idname="wm.aurora_classic_package_export"
     bl_label="Package Classic Maps with COLLADA"
@@ -355,12 +412,13 @@ class VIEW3D_PT_aurora_texture_studio(Panel):
         for kind, label in (("DIFFUSE", "Assign Diffuse Map"), ("BUMP", "Assign Bump Map"),
                             ("NORMAL", "Assign Normal Map"), ("SPECULAR", "Assign Specular Map")):
             layout.operator("node.aurora_classic_map", text=label).kind = kind
+        layout.operator("image.aurora_height_to_normal",text="Convert Bump Height to Normal Map")
         layout.operator("wm.aurora_classic_package_export",text="Package DAE and Classic Maps")
         layout.operator("wm.aurora_classic_package_import",text="Apply Maps from Package")
         layout.label(text="Viewer face assignment remains explicit after upload; no PBR material conversion.")
         layout.label(text="High-poly to low-poly selected-to-active baking remains upcoming.")
 
 
-classes=(WM_OT_aurora_classic_package_export, WM_OT_aurora_classic_package_import,
+classes=(IMAGE_OT_aurora_height_to_normal, WM_OT_aurora_classic_package_export, WM_OT_aurora_classic_package_import,
          IMAGE_OT_aurora_bake_target, OBJECT_OT_aurora_texture_bake, NODE_OT_aurora_classic_map,
          IMAGE_OT_aurora_bake_save, VIEW3D_PT_aurora_texture_studio)

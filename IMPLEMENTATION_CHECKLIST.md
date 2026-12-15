@@ -111,3 +111,7 @@ Alice project memory transfer: P. Explicit export/import of versioned project co
 ## Classic materials package progress
 
 Classic map export/import: P. DAE + maps + manifest packaging and map restoration for matching selected material names. Viewer face assignment is explicitly documented; OpenSim viewer automation/material asset generation and bump-to-normal conversion remain outstanding.
+
+## Height map conversion progress
+
+Height-to-normal preparation: P. Height texture conversion to tangent normal and material assignment implemented with a 4 MP limit and no source overwrite. Strength calibration, seam preview and viewer validation remain outstanding.

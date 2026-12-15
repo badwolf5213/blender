@@ -100,3 +100,7 @@ Alice context transfer controls added; no test/build/package action.
 ## Classic materials package progress
 
 Classic map package export/import source added. No testing, builds or packaging workflows started.
+
+## Height map conversion progress
+
+Height-to-normal converter added to source. No tests or builds started.

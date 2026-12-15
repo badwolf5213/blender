@@ -125,3 +125,7 @@ Continue recovery review, updater verification, Asset Library previews, and rema
 ## Classic materials package progress
 
 Continue bump-to-normal conversion, per-face mapping data and OpenSim-compatible export/import verification without PBR. Proceed with remaining module features before beginning testing.
+
+## Height map conversion progress
+
+Continue texture preview and map workflow refinements, then complete remaining modules before the deferred test phase.

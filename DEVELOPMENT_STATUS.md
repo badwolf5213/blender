@@ -124,3 +124,7 @@ Alice project context can be explicitly exported and imported as a versioned JSO
 ## Classic materials package progress
 
 Texture Studio adds a classic-material package workflow. It bundles an existing COLLADA export, the selected objects’ tagged diffuse/normal/bump/specular image maps and a JSON manifest. Import validates package paths, formats and size limits, extracts maps locally, then applies them to selected objects with matching material names. It does not add viewer-specific face assignments to COLLADA; those remain explicit in the viewer after upload.
+
+## Height map conversion progress
+
+Texture Studio now converts a grayscale height/bump map into an OpenGL-style tangent normal map using wrapped central differences. It preserves the source and refuses to overwrite an existing generated image. It assigns the result to the active Blender material and it can be included in the classic materials package.
