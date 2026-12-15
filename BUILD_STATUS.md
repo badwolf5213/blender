@@ -136,3 +136,7 @@ UV coordinate wiring added to classic map assignment/import. No testing/builds s
 ## Alice reference image progress
 
 Single-image Alice vision input added. No builds or tests started.
+
+## Component protection progress
+
+Component Protection UI added. No testing/builds started.

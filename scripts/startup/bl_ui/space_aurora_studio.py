@@ -19,6 +19,7 @@ from . import aurora_archive_manager as archive_manager
 from . import aurora_architecture as architecture
 from . import aurora_migration as migration
 from . import aurora_updates as updates
+from . import aurora_protection as protection
 
 PROFILES = (
     ('STANDARD', "Standard Blender", "Original Blender interface; hide Studio tool panels"),
@@ -576,7 +577,7 @@ class VIEW3D_PT_aurora_studio_opensim(_StudioPanel, Panel):
 
 
 classes = (
-    *modules.classes, *recovery.classes, *asset_library.classes, *lsl_studio.classes, *texture_studio.classes, *performance.classes, *archive_manager.classes, *architecture.classes, *migration.classes, *updates.classes, VIEW3D_OT_aurora_studio_profile, VIEW3D_OT_aurora_studio_workspace, MESH_OT_aurora_studio_primitive,
+    *modules.classes, *recovery.classes, *asset_library.classes, *lsl_studio.classes, *texture_studio.classes, *performance.classes, *archive_manager.classes, *architecture.classes, *migration.classes, *updates.classes, *protection.classes, VIEW3D_OT_aurora_studio_profile, VIEW3D_OT_aurora_studio_workspace, MESH_OT_aurora_studio_primitive,
     OBJECT_OT_aurora_studio_modifier, MESH_OT_aurora_studio_selection,
     OBJECT_OT_aurora_studio_material, MESH_OT_aurora_studio_uv_project,
     VIEW3D_PT_aurora_studio, VIEW3D_PT_aurora_studio_create,

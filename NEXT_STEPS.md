@@ -161,3 +161,7 @@ Continue per-map transform controls and remaining roadmap feature depth before t
 ## Alice reference image progress
 
 Continue visual comparison and modeling workflow support, then complete the remaining feature modules before beginning tests.
+
+## Component protection progress
+
+Continue group-level protection and source-of-truth workflows, then finish remaining modules before the deferred test phase.

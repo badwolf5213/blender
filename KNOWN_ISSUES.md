@@ -140,3 +140,7 @@ Classic map assignments currently share the active mesh UV output with default t
 ## Alice reference image progress
 
 Image support depends on the selected model and endpoint accepting image input. It supports one local PNG/JPEG/WebP file up to 5 MiB. No image is automatically selected, and a selected image is sent to the provider with the request.
+
+## Component protection progress
+
+Protection flags are per-object and are not inherited by child objects, linked collections or shared mesh users. Alice validation remains conservative but does not yet implement whole-component dependency protection.

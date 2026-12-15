@@ -160,3 +160,7 @@ Classic diffuse, normal, bump and specular image nodes now receive the mesh UV c
 ## Alice reference image progress
 
 Alice Ask now supports one explicitly selected PNG/JPEG/WebP reference image per request. The image is sent only to the provider selected for that prompt, size-capped at 5 MiB, encoded in memory, and omitted from local conversation history.
+
+## Component protection progress
+
+Component Protection panel lets the user mark selected objects Protected or Approved. Both states set custom properties consumed by Alice’s existing target validator. Removing protection requires explicit confirmation.

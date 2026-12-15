@@ -142,3 +142,7 @@ UV mapping in classic map graphs is untested.
 ## Alice reference image progress
 
 Image payload formatting and provider vision compatibility are untested.
+
+## Component protection progress
+
+Protection flag behavior and UI are untested.

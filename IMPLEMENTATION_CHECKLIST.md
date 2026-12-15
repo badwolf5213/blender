@@ -147,3 +147,7 @@ Classic map UV mapping: P. Material map texture nodes use the UV coordinate outp
 ## Alice reference image progress
 
 Alice reference image input: P. Optional single image to ChatGPT, selected local endpoint or manually authorized API request, with type/size checks. Automated vision inspection, multiple images, previews and protected-component visual comparison remain outstanding.
+
+## Component protection progress
+
+Source-of-truth protection: P. User-facing per-object protected/approved flags now feed Alice edit validation. Collection-level protections, relationship closure and protected-asset browser are outstanding.
