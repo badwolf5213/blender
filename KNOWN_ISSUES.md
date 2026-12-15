@@ -108,3 +108,7 @@ Classic package uses object/material names to match imported materials. It packa
 ## Height map conversion progress
 
 Height-to-normal uses wrapped central differences and a 4 MP limit. Converted map appearance requires preview and strength tuning. The viewer workflow still requires uploading and assigning the normal map in-world.
+
+## Texture adjustment progress
+
+Texture adjustment operates on tagged diffuse maps in Blender shader nodes and is visible in compatible Blender rendering. It does not modify image pixels or guarantee the same appearance in OpenSim after map upload.

@@ -129,3 +129,7 @@ Continue bump-to-normal conversion, per-face mapping data and OpenSim-compatible
 ## Height map conversion progress
 
 Continue texture preview and map workflow refinements, then complete remaining modules before the deferred test phase.
+
+## Texture adjustment progress
+
+Continue texture preview and architecture/recovery depth, plus remaining Avatar, script compiler, archive, and signed updater requirements before testing.

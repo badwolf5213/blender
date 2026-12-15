@@ -393,6 +393,57 @@ class WM_OT_aurora_classic_package_import(Operator):
         return {'FINISHED'}
 
 
+class NODE_OT_aurora_texture_adjust(Operator):
+    bl_idname="node.aurora_texture_adjust"
+    bl_label="Add Non-destructive Texture Color Controls"
+    bl_options={'REGISTER','UNDO'}
+    remove:bpy.props.BoolProperty(name="Remove color adjustment nodes",default=False)
+    @classmethod
+    def poll(cls,context):return bool(context.object and context.object.active_material)
+    def execute(self,context):
+        mat=context.object.active_material;mat.use_nodes=True;nodes=mat.node_tree.nodes;links=mat.node_tree.links
+        shader=next((n for n in nodes if n.type=='BSDF_PRINCIPLED'),None)
+        if not shader:return {'CANCELLED'}
+        texture=next((n for n in nodes if n.type=='TEX_IMAGE' and n.get("aurora_classic_map")=="DIFFUSE"),None)
+        if not texture:return {'CANCELLED'}
+        hue=next((n for n in nodes if n.get("aurora_adjustment")=="HUE"),None)
+        contrast=next((n for n in nodes if n.get("aurora_adjustment")=="CONTRAST"),None)
+        if self.remove:
+            links.new(texture.outputs['Color'],shader.inputs['Base Color'])
+            for n in (hue,contrast):
+                if n:nodes.remove(n)
+            return {'FINISHED'}
+        if hue is None:
+            hue=nodes.new("ShaderNodeHueSaturation");hue.label="Texture Studio · Hue / Saturation";hue["aurora_adjustment"]="HUE"
+            hue.location=(texture.location.x+220,texture.location.y)
+        if contrast is None:
+            contrast=nodes.new("ShaderNodeBrightContrast");contrast.label="Texture Studio · Brightness / Contrast";contrast["aurora_adjustment"]="CONTRAST"
+            contrast.location=(texture.location.x+440,texture.location.y)
+        links.new(texture.outputs['Color'],hue.inputs['Color'])
+        links.new(hue.outputs['Color'],contrast.inputs['Color'])
+        links.new(contrast.outputs['Color'],shader.inputs['Base Color'])
+        return {'FINISHED'}
+
+
+class NODE_PT_aurora_texture_adjust(Panel):
+    bl_space_type='NODE_EDITOR';bl_region_type='UI';bl_category="Texture Studio"
+    bl_label="Non-destructive Color Adjustment"
+    @classmethod
+    def poll(cls,context):return modules.enabled("texture") and context.space_data.tree_type=='ShaderNodeTree'
+    def draw(self,context):
+        layout=self.layout;mat=context.material
+        hue=next((n for n in mat.node_tree.nodes if n.get("aurora_adjustment")=="HUE"),None) if mat and mat.use_nodes else None
+        contrast=next((n for n in mat.node_tree.nodes if n.get("aurora_adjustment")=="CONTRAST"),None) if mat and mat.use_nodes else None
+        if not hue or not contrast:
+            layout.operator("node.aurora_texture_adjust",text="Add Color Controls")
+            return
+        for socket,label in (("Hue","Hue"),("Saturation","Saturation"),("Value","Color Value")):
+            if hue.inputs.get(socket):layout.prop(hue.inputs[socket],"default_value",text=label)
+        layout.prop(contrast.inputs["Bright"],"default_value",text="Brightness")
+        layout.prop(contrast.inputs["Contrast"],"default_value",text="Contrast")
+        layout.operator("node.aurora_texture_adjust",text="Remove Color Controls").remove=True
+
+
 class VIEW3D_PT_aurora_texture_studio(Panel):
     bl_space_type='VIEW_3D'; bl_region_type='UI'; bl_category="OpenSim Studio"
     bl_label="Texture Studio · Baking"; bl_options={'DEFAULT_CLOSED'}
@@ -419,6 +470,6 @@ class VIEW3D_PT_aurora_texture_studio(Panel):
         layout.label(text="High-poly to low-poly selected-to-active baking remains upcoming.")
 
 
-classes=(IMAGE_OT_aurora_height_to_normal, WM_OT_aurora_classic_package_export, WM_OT_aurora_classic_package_import,
+classes=(NODE_OT_aurora_texture_adjust, NODE_PT_aurora_texture_adjust, IMAGE_OT_aurora_height_to_normal, WM_OT_aurora_classic_package_export, WM_OT_aurora_classic_package_import,
          IMAGE_OT_aurora_bake_target, OBJECT_OT_aurora_texture_bake, NODE_OT_aurora_classic_map,
          IMAGE_OT_aurora_bake_save, VIEW3D_PT_aurora_texture_studio)

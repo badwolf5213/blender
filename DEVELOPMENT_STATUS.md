@@ -128,3 +128,7 @@ Texture Studio adds a classic-material package workflow. It bundles an existing 
 ## Height map conversion progress
 
 Texture Studio now converts a grayscale height/bump map into an OpenGL-style tangent normal map using wrapped central differences. It preserves the source and refuses to overwrite an existing generated image. It assigns the result to the active Blender material and it can be included in the classic materials package.
+
+## Texture adjustment progress
+
+Texture Studio now provides non-destructive Hue/Saturation/Value and Brightness/Contrast nodes for tagged diffuse maps, with controls in the Shader Editor side panel. The source image remains unchanged and adjustments can be removed.

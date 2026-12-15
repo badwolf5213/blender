@@ -110,3 +110,7 @@ Classic materials package workflow is untested. Testing remains deferred until f
 ## Height map conversion progress
 
 Height conversion and package interoperability remain untested.
+
+## Texture adjustment progress
+
+Color adjustment node graph behavior is untested pending consolidated verification.

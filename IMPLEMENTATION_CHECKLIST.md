@@ -115,3 +115,7 @@ Classic map export/import: P. DAE + maps + manifest packaging and map restoratio
 ## Height map conversion progress
 
 Height-to-normal preparation: P. Height texture conversion to tangent normal and material assignment implemented with a 4 MP limit and no source overwrite. Strength calibration, seam preview and viewer validation remain outstanding.
+
+## Texture adjustment progress
+
+Texture image adjustment: P. Non-destructive shader-node hue, saturation, value, brightness and contrast controls. Layer-based painting, masks, recolor selections and pixel editing remain outstanding.
