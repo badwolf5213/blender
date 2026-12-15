@@ -96,3 +96,7 @@ Snapshot object-list comparison added. No tests or builds started.
 ## Project context transfer progress
 
 Alice context transfer controls added; no test/build/package action.
+
+## Classic materials package progress
+
+Classic map package export/import source added. No testing, builds or packaging workflows started.

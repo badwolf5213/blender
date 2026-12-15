@@ -102,3 +102,7 @@ Snapshot comparison untested.
 ## Project context transfer progress
 
 Context export/import remains untested pending the requested test phase.
+
+## Classic materials package progress
+
+Classic materials package workflow is untested. Testing remains deferred until feature additions are complete.

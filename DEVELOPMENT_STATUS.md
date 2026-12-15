@@ -120,3 +120,7 @@ Recovery Manager can compare the current scene object-name set to a selected ver
 ## Project context transfer progress
 
 Alice project context can be explicitly exported and imported as a versioned JSON file containing notes, modeling standards and approved decisions. Import writes only to the currently selected project/provider scope. Conversation history and credentials are excluded.
+
+## Classic materials package progress
+
+Texture Studio adds a classic-material package workflow. It bundles an existing COLLADA export, the selected objects’ tagged diffuse/normal/bump/specular image maps and a JSON manifest. Import validates package paths, formats and size limits, extracts maps locally, then applies them to selected objects with matching material names. It does not add viewer-specific face assignments to COLLADA; those remain explicit in the viewer after upload.

@@ -1,6 +1,14 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Native Blender texture bake target setup and baking controls."""
 import bpy
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import tempfile
+import zipfile
 from bpy.props import EnumProperty, IntProperty, StringProperty
 from bpy.types import Operator, Panel
 from . import aurora_modules as modules
@@ -183,6 +191,151 @@ class NODE_OT_aurora_classic_map(Operator):
         return {'FINISHED'}
 
 
+
+class WM_OT_aurora_classic_package_export(Operator):
+    bl_idname="wm.aurora_classic_package_export"
+    bl_label="Package Classic Maps with COLLADA"
+    bl_description="Bundle an existing DAE and selected materials' tagged diffuse, normal, bump and specular maps"
+    dae_path:StringProperty(name="Exported COLLADA file",subtype='FILE_PATH')
+    def invoke(self,context,event):context.window_manager.fileselect_add(self);return {'RUNNING_MODAL'}
+    def execute(self,context):
+        dae=Path(bpy.path.abspath(self.dae_path))
+        if not dae.is_file() or dae.suffix.lower()!=".dae":
+            self.report({'ERROR'},"Select the COLLADA file you exported from this project.");return {'CANCELLED'}
+        objects=[o for o in context.selected_objects if o.type=='MESH']
+        if not objects:self.report({'ERROR'},"Select the mesh objects represented by this COLLADA export.");return {'CANCELLED'}
+        target=dae.with_name(dae.stem+"_Classic_Materials.zip")
+        manifest={"format":"aurora-classic-materials-v1","mesh":dae.name,"viewer_workflow":"Upload the mesh and texture images separately, then assign normal/specular maps to faces in a compatible viewer.","objects":[]}
+        try:
+            with tempfile.TemporaryDirectory(prefix="aurora-classic-") as temp:
+                temp=Path(temp);texture_root=temp/"textures";texture_root.mkdir()
+                asset_names={}
+                def package_image(image):
+                    if image is None:raise ValueError("A tagged map node has no image.")
+                    key=image.as_pointer()
+                    if key in asset_names:return asset_names[key]
+                    ext=Path(image.filepath or image.name).suffix.lower()
+                    if ext not in {".png",".jpg",".jpeg",".tga",".tif",".tiff",".bmp",".webp"}:ext=".png"
+                    filename=hashlib.sha256((image.name+str(key)).encode()).hexdigest()[:16]+ext
+                    path=texture_root/filename
+                    source=Path(bpy.path.abspath(image.filepath)) if image.filepath else None
+                    if image.packed_file or not source or not source.is_file():
+                        copy=image.copy()
+                        try:
+                            copy.filepath_raw=str(path);copy.file_format='PNG';copy.save()
+                        finally:bpy.data.images.remove(copy)
+                    else:shutil.copyfile(source,path)
+                    if not path.is_file() or path.stat().st_size==0:raise RuntimeError("Could not package image "+image.name)
+                    asset_names[key]="textures/"+filename
+                    return asset_names[key]
+                for obj in objects:
+                    for slot_index,mat in enumerate(obj.data.materials):
+                        if not mat or not mat.use_nodes:continue
+                        maps={}
+                        for node in mat.node_tree.nodes:
+                            role=node.get("aurora_classic_map")
+                            if role in {"DIFFUSE","BUMP","NORMAL","SPECULAR"} and node.type=='TEX_IMAGE' and node.image:
+                                maps[role]=package_image(node.image)
+                        if maps:
+                            manifest["objects"].append({"object":obj.name,"material":mat.name,"slot":slot_index,
+                                "uv_map":obj.data.uv_layers.active.name if obj.data.uv_layers.active else "","maps":maps})
+                if not manifest["objects"]:raise ValueError("Selected materials have no tagged map images. Assign maps in Texture Studio first.")
+                manifest["notes"]=["BUMP entries are source height maps for Blender. Convert them to tangent normal maps for classic viewer material assignment.","COLLADA does not carry viewer face-level normal/specular assignments."]
+                temp_manifest=temp/"aurora_classic_materials.json"
+                temp_manifest.write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
+                staging=Path(temp/dae.name);shutil.copyfile(dae,staging)
+                temporary=target.with_suffix(".zip.part")
+                try:
+                    with zipfile.ZipFile(temporary,"w",zipfile.ZIP_DEFLATED) as archive:
+                        archive.write(staging,"mesh/"+dae.name)
+                        archive.write(temp_manifest,"aurora_classic_materials.json")
+                        for f in texture_root.iterdir():archive.write(f,"textures/"+f.name)
+                    os.replace(temporary,target)
+                finally:temporary.unlink(missing_ok=True)
+        except (OSError,RuntimeError,ValueError,zipfile.BadZipFile) as exc:
+            self.report({'ERROR'},str(exc)[:240]);return {'CANCELLED'}
+        self.report({'INFO'},"Classic materials package created: "+target.name)
+        return {'FINISHED'}
+
+
+class WM_OT_aurora_classic_package_import(Operator):
+    bl_idname="wm.aurora_classic_package_import"
+    bl_label="Apply Maps from Classic Materials Package"
+    bl_description="Extract verified map images and assign them to matching materials on selected imported mesh objects"
+    filepath:StringProperty(subtype='FILE_PATH')
+    def invoke(self,context,event):context.window_manager.fileselect_add(self);return {'RUNNING_MODAL'}
+    def execute(self,context):
+        selected=[o for o in context.selected_objects if o.type=='MESH']
+        if not selected:self.report({'ERROR'},"Select imported mesh objects first.");return {'CANCELLED'}
+        cache=Path(bpy.utils.user_resource('CONFIG',create=True))/"aurora-classic-materials"
+        manifest_name="aurora_classic_materials.json"
+        try:
+            with zipfile.ZipFile(bpy.path.abspath(self.filepath)) as archive:
+                infos=archive.infolist()
+                if len(infos)>1000 or sum(i.file_size for i in infos)>500*1024*1024:raise ValueError("Package exceeds safe extraction limits.")
+                names=[]
+                for info in infos:
+                    name=info.filename.replace("\\","/")
+                    parts=Path(name).parts
+                    if name.startswith("/") or ".." in parts or info.is_dir():
+                        if info.is_dir():continue
+                        raise ValueError("Unsafe package path.")
+                    if name not in {manifest_name} and not name.startswith("textures/") and not name.startswith("mesh/"):
+                        raise ValueError("Unexpected file in materials package.")
+                    if not info.is_dir() and info.file_size>100*1024*1024:
+                        raise ValueError("A package member exceeds the 100 MiB limit.")
+                    if name.startswith("textures/") and Path(name).suffix.lower() not in {".png",".jpg",".jpeg",".tga",".tif",".tiff",".bmp",".webp"}:
+                        raise ValueError("Unsupported texture file extension in package.")
+                    names.append(name)
+                if manifest_name not in names:raise ValueError("Classic materials manifest is missing.")
+                manifest=json.loads(archive.read(manifest_name))
+                if manifest.get("format")!="aurora-classic-materials-v1" or not isinstance(manifest.get("objects"),list):raise ValueError("Unsupported materials manifest.")
+                for row in manifest["objects"]:
+                    if not isinstance(row,dict) or not isinstance(row.get("maps"),dict):raise ValueError("Malformed material record.")
+                    for role,name in row["maps"].items():
+                        if role not in {"DIFFUSE","BUMP","NORMAL","SPECULAR"} or name not in names or not name.startswith("textures/"):
+                            raise ValueError("Manifest references an invalid map.")
+                dest=cache/hashlib.sha256(os.path.abspath(bpy.path.abspath(self.filepath)).encode()).hexdigest()
+                dest.mkdir(parents=True,exist_ok=True)
+                for name in names:
+                    if name==manifest_name or name.startswith("mesh/"):continue
+                    output=dest/Path(name).name
+                    output.write_bytes(archive.read(name))
+            imported={mat.name:mat for obj in selected for mat in obj.data.materials if mat}
+            assigned=0;missing=[]
+            for row in manifest["objects"]:
+                mat=imported.get(row["material"])
+                if not mat:
+                    missing.append(row["material"]);continue
+                mat.use_nodes=True;nodes=mat.node_tree.nodes;links=mat.node_tree.links
+                shader=next((n for n in nodes if n.type=='BSDF_PRINCIPLED'),None)
+                if not shader:continue
+                for role,relative in row["maps"].items():
+                    image_path=dest/Path(relative).name
+                    image=bpy.data.images.load(str(image_path),check_existing=True)
+                    image.colorspace_settings.name='sRGB' if role=='DIFFUSE' else 'Non-Color'
+                    for old in [n for n in nodes if n.type=='TEX_IMAGE' and n.get("aurora_classic_map")==role]:nodes.remove(old)
+                    tex=nodes.new("ShaderNodeTexImage");tex.image=image;tex.label="Classic "+role.title();tex["aurora_classic_map"]=role
+                    if role=="DIFFUSE":links.new(tex.outputs["Color"],shader.inputs["Base Color"])
+                    elif role=="SPECULAR":
+                        socket=shader.inputs.get("Specular IOR Level") or shader.inputs.get("Specular")
+                        if socket:links.new(tex.outputs["Color"],socket)
+                    elif role=="NORMAL":
+                        normal=nodes.new("ShaderNodeNormalMap");normal.label="Classic Tangent Normal"
+                        links.new(tex.outputs["Color"],normal.inputs["Color"]);links.new(normal.outputs["Normal"],shader.inputs["Normal"])
+                    elif role=="BUMP":
+                        bump=nodes.new("ShaderNodeBump");bump.label="Classic Bump Height"
+                        links.new(tex.outputs["Color"],bump.inputs["Height"]);links.new(bump.outputs["Normal"],shader.inputs["Normal"])
+                    assigned+=1
+        except (OSError,ValueError,KeyError,TypeError,zipfile.BadZipFile,RuntimeError) as exc:
+            self.report({'ERROR'},str(exc)[:240]);return {'CANCELLED'}
+        message=f"Assigned {assigned} map(s)."
+        if missing:message+=f" Materials not found: {len(set(missing))}."
+        message+=" For in-world use, upload the images and assign normal/specular maps to faces in the viewer."
+        self.report({'INFO'},message)
+        return {'FINISHED'}
+
+
 class VIEW3D_PT_aurora_texture_studio(Panel):
     bl_space_type='VIEW_3D'; bl_region_type='UI'; bl_category="OpenSim Studio"
     bl_label="Texture Studio · Baking"; bl_options={'DEFAULT_CLOSED'}
@@ -202,9 +355,12 @@ class VIEW3D_PT_aurora_texture_studio(Panel):
         for kind, label in (("DIFFUSE", "Assign Diffuse Map"), ("BUMP", "Assign Bump Map"),
                             ("NORMAL", "Assign Normal Map"), ("SPECULAR", "Assign Specular Map")):
             layout.operator("node.aurora_classic_map", text=label).kind = kind
-        layout.label(text="COLLADA exports diffuse. Viewer-specific normal/specular transfer needs a separate material package.")
+        layout.operator("wm.aurora_classic_package_export",text="Package DAE and Classic Maps")
+        layout.operator("wm.aurora_classic_package_import",text="Apply Maps from Package")
+        layout.label(text="Viewer face assignment remains explicit after upload; no PBR material conversion.")
         layout.label(text="High-poly to low-poly selected-to-active baking remains upcoming.")
 
 
-classes=(IMAGE_OT_aurora_bake_target, OBJECT_OT_aurora_texture_bake, NODE_OT_aurora_classic_map,
+classes=(WM_OT_aurora_classic_package_export, WM_OT_aurora_classic_package_import,
+         IMAGE_OT_aurora_bake_target, OBJECT_OT_aurora_texture_bake, NODE_OT_aurora_classic_map,
          IMAGE_OT_aurora_bake_save, VIEW3D_PT_aurora_texture_studio)

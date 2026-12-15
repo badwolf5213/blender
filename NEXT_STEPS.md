@@ -121,3 +121,7 @@ Continue deeper snapshot comparisons and complete the outstanding feature module
 ## Project context transfer progress
 
 Continue recovery review, updater verification, Asset Library previews, and remaining Texture Studio and architecture capabilities before consolidated testing.
+
+## Classic materials package progress
+
+Continue bump-to-normal conversion, per-face mapping data and OpenSim-compatible export/import verification without PBR. Proceed with remaining module features before beginning testing.

@@ -107,3 +107,7 @@ Recovery comparisons: P. Read-only object name inventory difference from a snaps
 ## Project context transfer progress
 
 Alice project memory transfer: P. Explicit export/import of versioned project context fields with size/type/length validation. History transfer and image/material libraries remain unsupported.
+
+## Classic materials package progress
+
+Classic map export/import: P. DAE + maps + manifest packaging and map restoration for matching selected material names. Viewer face assignment is explicitly documented; OpenSim viewer automation/material asset generation and bump-to-normal conversion remain outstanding.
