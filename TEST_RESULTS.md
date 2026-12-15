@@ -7,3 +7,5 @@ Milestone 1 CI 49433161649: both Windows and Linux passed. Nine primitives, UVs,
 Milestone 2: preflight tests added, pending CI. Workspace duplication and GUI controls require interactive verification.
 
 Milestone 2 run https://github.com/badwolf5213/blender/actions/runs/49433465683: both operating systems passed preflight scope, clean cube, intentional open boundary warning, missing UV/singular transform rejection, JSON report, object selection, scene vertex preservation, all milestone 1 and previous exporter regression tests. Linux validated six DAE fixtures. No GUI or in-world tests claimed.
+
+Nexus identity and local Alice preferences regression checks added; awaiting actual CI.

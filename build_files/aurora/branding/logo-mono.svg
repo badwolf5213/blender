@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<title>Aurora Nexus original icon</title>
+<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38F5B4"/><stop offset=".48" stop-color="#25D9FF"/><stop offset="1" stop-color="#397BFF"/></linearGradient><linearGradient id="b" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#397BFF"/><stop offset="1" stop-color="#965CFF"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EEF4FF"/><stop offset="1" stop-color="#25D9FF"/></linearGradient></defs>
+<path d="M132 734 C92 491 272 208 483 131 C658 66 842 123 918 274 C760 175 630 219 524 330 C419 439 337 677 132 734Z" fill="#EEF4FF"/>
+<path d="M892 290 C932 533 752 816 541 893 C366 958 182 901 106 750 C264 849 394 805 500 694 C605 585 687 347 892 290Z" fill="#EEF4FF"/>
+<path d="M512 312 687 412 687 612 512 712 337 612 337 412Z" fill="#15182D" stroke="#EEF4FF" stroke-width="18" stroke-linejoin="round"/>
+<path d="M512 342 654 424 512 507 370 424Z" fill="#EEF4FF"/><path d="M370 444 502 521 502 675 370 598Z" fill="#B8C3D9"/><path d="M522 521 654 444 654 598 522 675Z" fill="#8995AD"/>
+</svg>

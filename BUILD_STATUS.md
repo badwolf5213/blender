@@ -5,3 +5,5 @@
 - Development branch: aurora-studio-development. Only module smoke workflow triggers on this branch; no automatic full compilation or release from routine changes.
 
 Studio milestone 2 CI succeeded on Windows/Linux. New Studio preview packaging uses verified upstream 5.3.0 runtime with native startup integration and tests installed application. Full source build from previous branch remains independent; no automatic full recompile on development branch.
+
+Prior Studio preview run 49433621459 succeeded; full native build 49429672283 was still compiling. Nexus packaging is a separate workflow and does not cancel the existing builds.

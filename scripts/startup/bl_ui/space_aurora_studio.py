@@ -459,7 +459,7 @@ class VIEW3D_PT_aurora_studio_opensim(_StudioPanel, Panel):
     def draw(self, context):
         l = self.layout
         _button(l,"wm.aurora_opensim_export","Export OpenSim COLLADA (.dae)")
-        _button(l,"view3d.aurora_ai_ask","Ask Aurora AI")
+        _button(l,"view3d.aurora_ai_ask","Ask Alice")
         l.label(text="Standard, rigged and fitted export modes.")
 
 

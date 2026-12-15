@@ -19,3 +19,5 @@ Status key: I = implemented in source; T = tested; P = partial; N = not started;
 17. Integrated workspace: P initial sidebar only.
 18. Regression and Windows: P baseline module tests passed; new milestone tests pending; full source compile pending.
 19. Distribution: P baseline runtime preview published, new milestone not yet packaged.
+
+Branding directive: P centralized identity, artwork, Alice labels/local settings, about, theme preset, launcher/installer sources; native compiled icon/title, full theme, startup experience, migration, project memory and remaining UI require verification/implementation.

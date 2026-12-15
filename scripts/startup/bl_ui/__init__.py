@@ -95,6 +95,7 @@ _modules = [
     "space_aurora_ai",
     "space_aurora_studio",
     "space_aurora_preflight",
+    "space_aurora_nexus",
     "io_aurora_opensim",
     "space_view3d_toolbar",
 
