@@ -9,6 +9,23 @@ from bl_ui import aurora_nexus_identity as brand
 assert brand.VERSION == "1.0.3"
 from bl_ui import aurora_alice_credentials as creds
 assert creds._read(creds.TARGET + "/nonexistent-test") == ""
+from bl_ui import aurora_alice_chatgpt as oauth
+jwt,rsa=oauth._jwt_library()
+import time
+from unittest.mock import patch
+key=rsa.generate_private_key(public_exponent=65537,key_size=2048)
+from jwt.algorithms import RSAAlgorithm
+import json
+jwk=json.loads(RSAAlgorithm.to_jwk(key.public_key()));jwk["kid"]="fixture"
+claims={"iss":oauth.ISSUER,"aud":"fixture-client","sub":"fixture-subject","nonce":"fixture-nonce","exp":time.time()+300}
+token=jwt.encode(claims,key,algorithm="RS256",headers={"kid":"fixture"})
+with patch.object(oauth,"_discovery",return_value={"jwks_uri":oauth.ISSUER+"/fixture-jwks"}),patch.object(oauth,"_json",return_value={"keys":[jwk]}):
+    assert oauth._identity(token,"fixture-client","fixture-nonce")["subject"]=="fixture-subject"
+    for client,nonce in (("wrong-client","fixture-nonce"),("fixture-client","wrong-nonce")):
+        try: oauth._identity(token,client,nonce)
+        except oauth.AuthError: pass
+        else: raise AssertionError("Invalid ID token accepted")
+print("PASS: bundled JWT cryptography, signed ID-token validation, audience and nonce rejection")
 assert os.environ.get("AURORA_NEXUS_LAUNCHER") == "1"
 user_root = Path(os.environ["BLENDER_USER_RESOURCES"]).resolve()
 config = Path(bpy.utils.user_resource('CONFIG', create=True)).resolve()

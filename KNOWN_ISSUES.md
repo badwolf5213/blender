@@ -16,3 +16,5 @@
 Alice edit mode handles one bounded operation per prompt; requires explicit apply. No live account/project sync, reference image support, freeform mesh generation, asynchronous network or comprehensive indirect dependency tracking. API key remains required. Recovery copies consume local disk; no automatic deletion.
 
 1.0.2: credential entry is an installer-launched original-user dialog (not a password command-line option); silent installs skip it. Manual GUI setup and live account/API authentication still need verification. Vault entry persists across uninstall unless explicitly removed. An existing environment key remains a fallback; remove it separately if no longer wanted.
+
+1.0.3 preview: Windows only OAuth protected storage; account-specific Business eligibility unknown until user-authorized successful request. ChatGPT account history/projects/memory unavailable. Local project history opt-in, unencrypted JSON; saved path identity, no automatic migration. Sign-in status may require reconnect after provider revocation. Native scene operation scope unchanged. No automatic fallback to separately billed API.

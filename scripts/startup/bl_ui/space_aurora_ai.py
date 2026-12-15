@@ -397,6 +397,7 @@ class VIEW3D_PT_aurora_ai(Panel):
         layout.operator("view3d.aurora_chatgpt",text="Sign Out").command="LOGOUT"
         layout.operator("wm.url_open",text="Manage ChatGPT Usage").url="https://chatgpt.com/#settings/usage"
         layout.operator("view3d.aurora_alice_memory").provider="CHATGPT"
+        layout.operator("view3d.aurora_alice_memory",text="Manual API Project Memory").provider="API"
         layout.operator("wm.nexus_alice_settings")
         if credentials.api_key():
             layout.label(text="API key configured")

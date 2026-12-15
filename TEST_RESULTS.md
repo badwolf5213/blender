@@ -18,3 +18,5 @@ Diagnostic run 49436710088 confirmed the launcher configuration path is isolated
 Alice direct actions tests added; pending CI. Prior Nexus 1.0.0 release 49436893251 successfully published after launcher, install and uninstall tests.
 
 1.0.1 smoke run 49438756696 and package run 49438756673 passed. 1.0.2 tests added for credential vault save/read/delete round trip and vault-over-environment precedence; no live API calls or actual interactive installer UI automation.
+
+1.0.3 tests cover completed SSE, truncated/failed response rejection, no manual API fallback, local project and account isolation, DPAPI round trip, and packaged signed ID-token validation with wrong audience/nonce rejection. No live sign-in or purchased inference in CI. Results pending.

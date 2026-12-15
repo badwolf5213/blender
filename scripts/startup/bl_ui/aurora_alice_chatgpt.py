@@ -73,13 +73,18 @@ def _discovery():
         raise AuthError("Unexpected OpenAI identity issuer.")
     return doc
 
-def _identity(token, client, nonce):
+def _jwt_library():
     # Standard maintained JWT/cryptography libraries bundled with Windows preview.
     deps=Path(__file__).resolve().parents[4]/"nexus-auth-deps"
     if deps.is_dir() and str(deps) not in sys.path:
         sys.path.append(str(deps))
+    import jwt
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    return jwt, rsa
+
+def _identity(token, client, nonce):
     try:
-        import jwt
+        jwt, _ = _jwt_library()
         doc=_discovery()
         keys=_json(_official_url(doc["jwks_uri"]))
         header=jwt.get_unverified_header(token)
@@ -226,6 +231,9 @@ def sign_in(root,new=False):
         db=_load(root)
         _save(root,db) # persist host ID before opening browser
         previous=db["profiles"].get(db["active"],{}) if not new else {}
+        if not previous and not new:
+            pending=[p for p in db["profiles"].values() if not p.get("subject")]
+            if len(pending)==1: previous=pending[0]
         client=previous.get("client_id","dynamic_agent_client")
         state,nonce,verifier=(secrets.token_urlsafe(48) for _ in range(3))
         issued,code,redirect=_callback(state,verifier,nonce,db["host"],client)

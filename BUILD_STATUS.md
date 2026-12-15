@@ -10,3 +10,5 @@ Prior Studio preview run 49433621459 succeeded; full native build 49429672283 wa
 
 ### Nexus 1.0.0 preview
 Prior Studio release remains available, unchanged. Branding source e44870c; packaging 9e8193f; launcher diagnostic 1a600f8. Initial Nexus packaging run 49436477245 failed before installer generation; publish skipped. Retry with diagnostic logging: https://github.com/badwolf5213/blender/actions/runs/49436710088. Full earlier native compile 49429672283 remains independent. No Bforartists changes.
+
+1.0.2 installer failed in C# compilation due to relative source path (run 49440061700); corrected absolute path in 1.0.3. 1.0.3 adds packaged JWT/cryptography dependencies matched to bundled Python version. Build pending.

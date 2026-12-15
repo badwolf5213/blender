@@ -15,3 +15,5 @@ Verify Nexus artwork rendering, branded installer, launcher isolation and instal
 Nexus: inspect diagnostic run 49436710088 and correct the actual failure; validate installed launcher, theme, separate configuration and BLEND compatibility, then verify GUI splash, title, taskbar and icon on compiled engine. Continue the existing master development directive, especially controlled AI scene edits, component protection and project memory.
 
 Verify Alice direct scene operations in runtime tests and the packaged Windows preview, then expand batch operations, material/UV editing, local project memory and reference support.
+
+Finish 1.0.3 CI and verify published installer, then user signs in to intended Business workspace, verifies plan inference, checks admin permissions and limits if denied, tests local history and sign-out. Expand scene edits and user-approved workflow memory only after acceptance.
