@@ -141,3 +141,7 @@ Continue texture editing and material packaging, then implement outstanding arch
 ## Asset import safety progress
 
 Continue visual library previews, safe import behavior and remaining module features before beginning testing.
+
+## Asset thumbnail progress
+
+Continue 3D asset previews, collections and repository transfer UI, plus remaining module features before testing.

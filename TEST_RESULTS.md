@@ -122,3 +122,7 @@ Image offset behavior remains untested.
 ## Asset import safety progress
 
 Asset append/link behavior remains untested.
+
+## Asset thumbnail progress
+
+Thumbnail behavior is untested.

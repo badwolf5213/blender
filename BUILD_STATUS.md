@@ -116,3 +116,7 @@ Texture offset preview source added. No tests/builds started.
 ## Asset import safety progress
 
 Safe .blend object import added to Asset Library. No testing or builds started.
+
+## Asset thumbnail progress
+
+Image thumbnail display added. No tests/builds started.

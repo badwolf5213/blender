@@ -140,3 +140,7 @@ Texture Studio now creates a separate half-tile offset image for seam inspection
 ## Asset import safety progress
 
 Asset Library .blend import now displays the available objects and appends or links a selected object with its dependencies, leaving the current project open. It no longer opens an asset project over the user’s current scene.
+
+## Asset thumbnail progress
+
+Asset Library displays generated thumbnails for indexed image files in its browser and keeps source images unchanged. Non-image 3D preview rendering is still pending.

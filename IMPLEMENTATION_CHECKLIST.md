@@ -127,3 +127,7 @@ Seamless texture assistance: P. Offset preview image generation implemented. Sea
 ## Asset import safety progress
 
 Asset Library Blender project import: P. Object selection, append/link choice and datablock dependency loading. Collection hierarchies and full project merge remain future work.
+
+## Asset thumbnail progress
+
+Asset Library thumbnails: P. Image-file previews available in the panel. Model turntable previews and persisted thumbnail cache remain outstanding.

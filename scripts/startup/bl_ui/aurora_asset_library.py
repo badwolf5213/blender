@@ -82,6 +82,8 @@ def _scan(roots, result_queue):
 
 
 _active_scan = None
+_previews = None
+_preview_paths = {}
 
 
 class WM_OT_aurora_asset_root(Operator):
@@ -225,6 +227,19 @@ class WM_OT_aurora_asset_import(Operator):
         return {'FINISHED'}
 
 
+def _preview_icon(path):
+    global _previews
+    try:
+        import bpy.utils.previews
+        if _previews is None:_previews=bpy.utils.previews.new()
+        stat=Path(path).stat();key=str(path)+"|"+str(stat.st_mtime_ns)
+        if key not in _previews:
+            _previews[key]=_previews.load(key,str(path),'IMAGE')
+        return _previews[key].icon_id
+    except (OSError,RuntimeError,ValueError):
+        return 0
+
+
 class VIEW3D_PT_aurora_asset_library(Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
@@ -280,6 +295,9 @@ class VIEW3D_PT_aurora_asset_library(Panel):
         matches = [item for item in assets if (query in item["name"].casefold() or query in item["type"].casefold() or any(query in tag.casefold() for tag in item.get("tags",[]))) and (not favorites_only or item.get("favorite"))]
         for item in matches[:80]:
             box = layout.box()
+            if item["type"]=="Image":
+                icon_id=_preview_icon(item["path"])
+                if icon_id:box.template_icon(icon_value=icon_id,scale=4)
             box.label(text=item["name"][:60], icon='FILE')
             box.label(text=f'{item["type"]} · {item["size"] / 1048576:.2f} MB · {item.get("status","DRAFT")}')
             if item.get("tags"):box.label(text="Tags: "+", ".join(item["tags"][:6]))
