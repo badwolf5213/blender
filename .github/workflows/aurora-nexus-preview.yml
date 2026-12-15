@@ -100,7 +100,10 @@ jobs:
           $exe = "$env:AURORA_STAGE/AuroraNexus.exe"
           foreach ($test in @('aurora_native_smoke.py','aurora_nexus_launch_test.py')) {
             $script = Join-Path $env:GITHUB_WORKSPACE "tests/python/$test"
+            $env:AURORA_NEXUS_TEST_LOG = Join-Path $env:RUNNER_TEMP "nexus-$test.log"
+            if (Test-Path $env:AURORA_NEXUS_TEST_LOG) { Remove-Item $env:AURORA_NEXUS_TEST_LOG }
             $proc = Start-Process -FilePath $exe -ArgumentList @('--background','--factory-startup','--python-exit-code','1','--python',('"' + $script + '"')) -Wait -PassThru
+            if (Test-Path $env:AURORA_NEXUS_TEST_LOG) { Get-Content $env:AURORA_NEXUS_TEST_LOG }
             if ($proc.ExitCode -ne 0) { throw "Launcher test failed: $test" }
           }
       - name: Package Nexus preview
@@ -143,7 +146,10 @@ jobs:
           $exe = "$dest/AuroraNexus.exe"
           foreach ($test in @('aurora_native_smoke.py','aurora_nexus_launch_test.py')) {
             $script = Join-Path $env:GITHUB_WORKSPACE "tests/python/$test"
+            $env:AURORA_NEXUS_TEST_LOG = Join-Path $env:RUNNER_TEMP "nexus-$test.log"
+            if (Test-Path $env:AURORA_NEXUS_TEST_LOG) { Remove-Item $env:AURORA_NEXUS_TEST_LOG }
             $proc = Start-Process -FilePath $exe -ArgumentList @('--background','--factory-startup','--python-exit-code','1','--python',('"' + $script + '"')) -Wait -PassThru
+            if (Test-Path $env:AURORA_NEXUS_TEST_LOG) { Get-Content $env:AURORA_NEXUS_TEST_LOG }
             if ($proc.ExitCode -ne 0) { throw "Installed Nexus test failed: $test" }
           }
           $uninstall = Get-ChildItem $dest -Filter 'unins*.exe' | Select-Object -First 1

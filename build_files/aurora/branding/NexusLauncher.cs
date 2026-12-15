@@ -42,7 +42,26 @@ internal static class NexusLauncher {
             cmd.Append(" --python "); cmd.Append(Quote(Path.Combine(root,"nexus-art","first-run.py")));
         }
         info.Arguments=cmd.ToString();
-        try { using(var child=Process.Start(info)) { child.WaitForExit(); return child.ExitCode; } }
-        catch(Exception ex) { Console.Error.WriteLine("Aurora Nexus launch failed: " + ex.Message); return 1; }
+        string log = Environment.GetEnvironmentVariable("AURORA_NEXUS_TEST_LOG");
+        bool capture = background && !String.IsNullOrEmpty(log);
+        if(capture) {
+            info.RedirectStandardOutput = true;
+            info.RedirectStandardError = true;
+            info.CreateNoWindow = true;
+        }
+        try {
+            using(var child=Process.Start(info)) {
+                if(capture) {
+                    var stdout=child.StandardOutput.ReadToEndAsync();
+                    var stderr=child.StandardError.ReadToEndAsync();
+                    child.WaitForExit();
+                    File.WriteAllText(log, stdout.Result + Environment.NewLine + stderr.Result);
+                } else child.WaitForExit();
+                return child.ExitCode;
+            }
+        } catch(Exception ex) {
+            if(capture) File.WriteAllText(log, ex.ToString());
+            Console.Error.WriteLine("Aurora Nexus launch failed: " + ex.Message); return 1;
+        }
     }
 }

@@ -10,6 +10,7 @@ assert brand.VERSION == "1.0.0"
 assert os.environ.get("AURORA_NEXUS_LAUNCHER") == "1"
 user_root = Path(os.environ["BLENDER_USER_RESOURCES"]).resolve()
 config = Path(bpy.utils.user_resource('CONFIG', create=True)).resolve()
+print("Nexus user resource root:", user_root, "Actual config:", config, flush=True)
 assert config.is_relative_to(user_root), (config, user_root)
 assert "Aurora Nexus" in str(user_root)
 art = Path(os.environ["BLENDER_CUSTOM_SPLASH"]).parent
@@ -21,6 +22,7 @@ if bpy.ops.script.execute_preset.poll():
     result = bpy.ops.script.execute_preset(filepath=str(theme), menu_idname="USERPREF_MT_interface_theme_presets")
     assert result == {'FINISHED'}, result
     c = bpy.context.preferences.themes[0].user_interface.wcol_regular.inner
+    print("Theme regular inner:", tuple(c), flush=True)
     assert abs(c[0] - 32/255) < 0.03, tuple(c)
     print("PASS: Aurora Midnight theme loads")
 else:
