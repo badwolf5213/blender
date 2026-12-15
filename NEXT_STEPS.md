@@ -29,3 +29,27 @@ Verify the assembly review panel, undo and account switching on Windows. Exercis
 ## Development update · 2026-12-15
 
 Validate material assignment and UV projection in Blender UI, including edit-mode face selection, cancellation behavior and undo. Continue with reference images and component protection after runtime verification.
+
+## Phase 2 update · 2026-12-15
+
+Validate module preferences persistence, dependency behavior and panel visibility in Blender. Then implement Project Version and Recovery Manager with verified snapshots and retention that protects named milestones.
+
+
+## Phase 2 expansion roadmap
+
+1. Module Manager and shared services
+2. Project Version and Recovery Manager
+3. Integrated Asset Library
+4. GitHub and Git LFS asset integration
+5. Rain local AI providers
+6. Texture Studio
+7. LSL Script Studio
+8. Architectural Building Tools
+9. OAR and IAR Archive Manager
+10. Performance Analyzer
+11. 3ds Max Migration Assistant
+12. Automatic Update Manager
+13. Integrated regression and Windows builds
+14. Future Avatar and Clothing Studio
+
+The previous roadmap remains active. Packaging is held until Nikki explicitly authorizes it.

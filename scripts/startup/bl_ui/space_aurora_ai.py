@@ -13,6 +13,7 @@ import urllib.request
 
 import bpy
 from . import space_aurora_nexus as nexus
+from . import aurora_modules as modules
 from . import aurora_alice_actions as actions
 from . import aurora_alice_credentials as credentials
 from . import aurora_alice_chatgpt as chatgpt
@@ -409,6 +410,10 @@ class VIEW3D_OT_aurora_ai_clear(Operator):
 
 
 class VIEW3D_PT_aurora_ai(Panel):
+    @classmethod
+    def poll(cls, context):
+        return modules.enabled('alice')
+
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = "Alice"

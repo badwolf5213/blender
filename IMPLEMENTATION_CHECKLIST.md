@@ -35,3 +35,7 @@ T (Linux headless) assembly creation and rollback, project memory opt-in and fil
 ## Development update · 2026-12-15
 
 Materials / UV workflow: P. Principled material assignment and Smart UV projection controls added. No automatic texture maps, UV density tools or image assignment.
+
+## Phase 2 update · 2026-12-15
+
+Phase 2 Expansion 01: P. Module enable/disable controls, version/dependency display and per-module defaults implemented for existing modules. Configuration persists locally. No dynamic discovery, diagnostics, shared provider service or lazy loading yet.

@@ -28,3 +28,27 @@ Alice can propose an assembly of up to 32 independent boxes, cylinders and spher
 ## Development update · 2026-12-15
 
 Native Studio Materials / UVs panel: create and assign Principled materials with editable base color, metallic and roughness. Smart UV Project supports selected faces in Edit Mode and complete meshes in Object Mode. Source syntax compilation passed; Blender interactive behavior remains unverified.
+
+## Phase 2 update · 2026-12-15
+
+Expansion 01 started. Persistent Module Manager now controls the existing Modeling/OpenSim, Alice and GitHub panels, reports module versions and dependencies, and can restore default enabled states. Module configuration is user-local JSON. Modules are still imported at Blender startup, so lazy loading is not yet implemented.
+
+
+## Phase 2 expansion roadmap
+
+1. Module Manager and shared services
+2. Project Version and Recovery Manager
+3. Integrated Asset Library
+4. GitHub and Git LFS asset integration
+5. Rain local AI providers
+6. Texture Studio
+7. LSL Script Studio
+8. Architectural Building Tools
+9. OAR and IAR Archive Manager
+10. Performance Analyzer
+11. 3ds Max Migration Assistant
+12. Automatic Update Manager
+13. Integrated regression and Windows builds
+14. Future Avatar and Clothing Studio
+
+The previous roadmap remains active. Packaging is held until Nikki explicitly authorizes it.

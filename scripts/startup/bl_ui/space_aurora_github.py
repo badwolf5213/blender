@@ -9,6 +9,7 @@ import bpy
 from bpy.props import StringProperty,EnumProperty
 from bpy.types import Operator,Panel
 from . import aurora_github as gh
+from . import aurora_modules as modules
 
 def root():return Path(bpy.utils.user_resource('CONFIG',create=True))
 def online():return getattr(bpy.app,"online_access",True)
@@ -200,6 +201,9 @@ class VIEW3D_PT_aurora_github(Panel):
     bl_region_type='UI'
     bl_category="Alice"
     bl_label="GitHub Workspace"
+    @classmethod
+    def poll(cls, context):
+        return modules.enabled('github') and modules.enabled('modeling')
     def draw(self,context):
         l=self.layout
         l.label(text="GitHub: "+gh.status(root()))

@@ -28,3 +28,7 @@ Assemblies create independent axis-aligned solids. No join, overlap, gap or aest
 ## Development update · 2026-12-15
 
 Material workflow currently creates one Principled material at a time and sets viewport color plus base color, metallic and roughness. It does not generate image textures or normal maps. Smart UV Project replaces UV coordinates on selected faces; retain a saved project copy when preserving authored UV layouts matters. Interactive Blender validation is pending.
+
+## Phase 2 update · 2026-12-15
+
+Module Manager currently governs visibility of Studio/Alice/GitHub panels. Existing Python modules and registered operators remain loaded. It is not a general plugin discovery system and does not yet provide diagnostics or lazy import.

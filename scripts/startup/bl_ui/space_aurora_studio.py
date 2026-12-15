@@ -9,6 +9,7 @@ import bmesh
 from bpy.props import EnumProperty, FloatVectorProperty, FloatProperty, IntProperty, StringProperty
 from bpy.types import Operator, Panel
 from mathutils import Matrix
+from . import aurora_modules as modules
 
 PROFILES = (
     ('STANDARD', "Standard Blender", "Original Blender interface; hide Studio tool panels"),
@@ -292,7 +293,7 @@ def _button(layout, operator, label, **props):
 
 
 def _active(_context):
-    return _get_profile() != 'STANDARD'
+    return modules.enabled('modeling') and _get_profile() != 'STANDARD'
 
 
 class VIEW3D_PT_aurora_studio(Panel):
@@ -566,7 +567,7 @@ class VIEW3D_PT_aurora_studio_opensim(_StudioPanel, Panel):
 
 
 classes = (
-    VIEW3D_OT_aurora_studio_profile, VIEW3D_OT_aurora_studio_workspace, MESH_OT_aurora_studio_primitive,
+    *modules.classes, VIEW3D_OT_aurora_studio_profile, VIEW3D_OT_aurora_studio_workspace, MESH_OT_aurora_studio_primitive,
     OBJECT_OT_aurora_studio_modifier, MESH_OT_aurora_studio_selection,
     OBJECT_OT_aurora_studio_material, MESH_OT_aurora_studio_uv_project,
     VIEW3D_PT_aurora_studio, VIEW3D_PT_aurora_studio_create,
