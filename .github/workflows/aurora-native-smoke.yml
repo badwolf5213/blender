@@ -1,0 +1,36 @@
+name: Aurora native smoke tests
+on:
+  push:
+    branches: [aurora-ai-native]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/startup/bl_ui
+            tests/python
+          sparse-checkout-cone-mode: true
+      - name: Python syntax checks
+        run: |
+          python3 -m py_compile scripts/startup/bl_ui/space_aurora_ai.py scripts/startup/bl_ui/io_aurora_opensim.py scripts/startup/bl_ui/aurora_opensim_skin.py tests/python/aurora_opensim_*test.py tests/python/aurora_native_smoke.py
+      - name: Download and verify portable official Blender 5.0.1
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          base=https://download.blender.org/release/Blender5.0
+          curl --fail --location --retry 3 --output blender-5.0.1.sha256 "$base/blender-5.0.1.sha256"
+          curl --fail --location --retry 3 --output blender-5.0.1-linux-x64.tar.xz "$base/blender-5.0.1-linux-x64.tar.xz"
+          grep 'blender-5.0.1-linux-x64.tar.xz$' blender-5.0.1.sha256 | sha256sum --check -
+          tar -xf blender-5.0.1-linux-x64.tar.xz
+      - name: Run isolated Blender smoke tests
+        env:
+          AURORA_TEST_ROOT: ${{ github.workspace }}
+          OPENAI_API_KEY: ""
+        run: |
+          "$RUNNER_TEMP/blender-5.0.1-linux-x64/blender" --background --factory-startup --python-exit-code 1 --python tests/python/aurora_native_smoke.py
