@@ -140,3 +140,7 @@ Single-image Alice vision input added. No builds or tests started.
 ## Component protection progress
 
 Component Protection UI added. No testing/builds started.
+
+## Architecture assembly progress
+
+Collection assembly grouping added. No testing/builds started.

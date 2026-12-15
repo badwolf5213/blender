@@ -146,3 +146,7 @@ Image payload formatting and provider vision compatibility are untested.
 ## Component protection progress
 
 Protection flag behavior and UI are untested.
+
+## Architecture assembly progress
+
+Assembly grouping and world-transform preservation are untested.

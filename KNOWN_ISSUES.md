@@ -144,3 +144,7 @@ Image support depends on the selected model and endpoint accepting image input. 
 ## Component protection progress
 
 Protection flags are per-object and are not inherited by child objects, linked collections or shared mesh users. Alice validation remains conservative but does not yet implement whole-component dependency protection.
+
+## Architecture assembly progress
+
+Grouping moves selected objects from their current collections into one new collection. Linked/read-only object restrictions and nested assembly merge behavior are not specially handled.

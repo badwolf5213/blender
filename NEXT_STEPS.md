@@ -165,3 +165,7 @@ Continue visual comparison and modeling workflow support, then complete the rema
 ## Component protection progress
 
 Continue group-level protection and source-of-truth workflows, then finish remaining modules before the deferred test phase.
+
+## Architecture assembly progress
+
+Continue architectural alignment/detail tools and remaining roadmap features before the deferred test phase.

@@ -151,3 +151,7 @@ Alice reference image input: P. Optional single image to ChatGPT, selected local
 ## Component protection progress
 
 Source-of-truth protection: P. User-facing per-object protected/approved flags now feed Alice edit validation. Collection-level protections, relationship closure and protected-asset browser are outstanding.
+
+## Architecture assembly progress
+
+Architecture assembly organization: P. Selected parts can be grouped into a named collection. Parametric constraints, snap/alignment validation and reusable assembly templates remain outstanding.

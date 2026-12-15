@@ -164,3 +164,7 @@ Alice Ask now supports one explicitly selected PNG/JPEG/WebP reference image per
 ## Component protection progress
 
 Component Protection panel lets the user mark selected objects Protected or Approved. Both states set custom properties consumed by Alice’s existing target validator. Removing protection requires explicit confirmation.
+
+## Architecture assembly progress
+
+Architecture panel can group selected generated or existing parts into a named Collection assembly while preserving world transforms.

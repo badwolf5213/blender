@@ -78,6 +78,27 @@ class MESH_OT_aurora_arch_wall(Operator):
         return {'FINISHED'}
 
 
+class OBJECT_OT_aurora_arch_assembly(Operator):
+    bl_idname="object.aurora_arch_assembly"
+    bl_label="Group Selected Parts into Assembly"
+    bl_options={'REGISTER','UNDO'}
+    name:StringProperty(name="Assembly Name",default="Architectural Assembly",maxlen=63)
+    def invoke(self,context,event):return context.window_manager.invoke_props_dialog(self,width=420)
+    def draw(self,context):self.layout.prop(self,"name")
+    def execute(self,context):
+        selected=list(context.selected_objects)
+        if not selected:self.report({'ERROR'},"Select assembly parts first.");return {'CANCELLED'}
+        collection=bpy.data.collections.new(self.name.strip() or "Architectural Assembly")
+        context.scene.collection.children.link(collection)
+        for obj in selected:
+            world=obj.matrix_world.copy()
+            for old in list(obj.users_collection):old.objects.unlink(obj)
+            collection.objects.link(obj)
+            obj.matrix_world=world
+        collection["aurora_arch_type"]="assembly"
+        return {'FINISHED'}
+
+
 class VIEW3D_PT_aurora_architecture(Panel):
     bl_space_type='VIEW_3D';bl_region_type='UI';bl_category="OpenSim Studio"
     bl_label="Architectural Building Tools";bl_options={'DEFAULT_CLOSED'}
@@ -85,6 +106,7 @@ class VIEW3D_PT_aurora_architecture(Panel):
     def poll(cls,context):return modules.enabled("architecture")
     def draw(self,context):
         self.layout.operator("mesh.aurora_arch_wall",text="Create Dimensioned Wall / Opening")
+        self.layout.operator("object.aurora_arch_assembly",text="Group Selected Parts as Assembly")
         self.layout.label(text="Creates a UV-mapped wall surface with a Solidify thickness modifier.")
         for kind,label in (("STAIRS","Create Stairs"),("GABLE_ROOF","Create Gable Roof"),("RAILING","Create Railing")):
             self.layout.operator("mesh.aurora_arch_component",text=label).kind=kind
@@ -201,5 +223,5 @@ class MESH_OT_aurora_arch_door_window(Operator):
 
 
 classes=(MESH_OT_aurora_arch_wall,MESH_OT_aurora_arch_component,
-         MESH_OT_aurora_arch_door_window,VIEW3D_PT_aurora_architecture)
+         MESH_OT_aurora_arch_door_window,OBJECT_OT_aurora_arch_assembly,VIEW3D_PT_aurora_architecture)
 
