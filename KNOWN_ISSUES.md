@@ -152,3 +152,7 @@ Grouping moves selected objects from their current collections into one new coll
 ## Collection protection progress
 
 Collection scope flags all objects in collections containing the selected objects, including nested collection contents traversed from those collection members. Review collection membership before applying.
+
+## Local connection check progress
+
+Local endpoint test sends a brief request only when the user checks the test option. Compatibility depends on OpenAI-style chat completion support.

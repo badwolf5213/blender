@@ -159,3 +159,7 @@ Architecture assembly organization: P. Selected parts can be grouped into a name
 ## Collection protection progress
 
 Collection-level protection: P. Explicit user-selected collection scope now propagates per-object protection flags to collection members. Nested linked collections, shared mesh-user propagation and inherited protection rules remain incomplete.
+
+## Local connection check progress
+
+Local AI connection check: P. User-triggered test request and model-ID discovery implemented. Runtime-specific capability checks and model vision/streaming detection remain pending.

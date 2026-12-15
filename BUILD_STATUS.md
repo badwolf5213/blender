@@ -148,3 +148,7 @@ Collection assembly grouping added. No testing/builds started.
 ## Collection protection progress
 
 Collection-scope protection added. No tests/builds started.
+
+## Local connection check progress
+
+Explicit local endpoint test action added. No live endpoint request or tests performed.

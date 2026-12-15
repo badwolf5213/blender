@@ -172,3 +172,7 @@ Architecture panel can group selected generated or existing parts into a named C
 ## Collection protection progress
 
 Protection controls can optionally apply a selected protection state to all objects in the selected objects’ collections, covering multi-object assemblies when the user chooses that scope.
+
+## Local connection check progress
+
+Local AI provider settings now optionally perform an explicit test prompt against the configured endpoint/model and report whether a response was returned. The test never switches providers.

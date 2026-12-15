@@ -154,3 +154,7 @@ Assembly grouping and world-transform preservation are untested.
 ## Collection protection progress
 
 Collection-wide protection scope is untested.
+
+## Local connection check progress
+
+Local endpoint connection test UI is untested. No Rain service was contacted.

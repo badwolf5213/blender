@@ -173,3 +173,7 @@ Continue architectural alignment/detail tools and remaining roadmap features bef
 ## Collection protection progress
 
 Continue protection scope refinements, module implementation and remaining planned features before the deferred test phase.
+
+## Local connection check progress
+
+Continue endpoint capabilities and remaining roadmap modules; do not start the deferred test cycle yet.

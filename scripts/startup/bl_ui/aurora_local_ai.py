@@ -101,11 +101,12 @@ class WM_OT_aurora_local_ai_config(Operator):
     token:StringProperty(name="Optional endpoint token",subtype='PASSWORD',maxlen=2048,options={'SKIP_SAVE'})
     clear_token:bpy.props.BoolProperty(name="Remove saved endpoint token",default=False)
     discover:bpy.props.BoolProperty(name="List available model IDs",default=False)
+    test_connection:bpy.props.BoolProperty(name="Test selected local endpoint",default=False)
     def invoke(self,context,event):
-        data=config();self.endpoint=data["endpoint"];self.model=data["model"];self.token="";self.clear_token=False;self.discover=False
+        data=config();self.endpoint=data["endpoint"];self.model=data["model"];self.token="";self.clear_token=False;self.discover=False;self.test_connection=False
         return context.window_manager.invoke_props_dialog(self,width=600)
     def draw(self,context):
-        self.layout.prop(self,"endpoint");self.layout.prop(self,"model");self.layout.prop(self,"token");self.layout.prop(self,"clear_token");self.layout.prop(self,"discover")
+        self.layout.prop(self,"endpoint");self.layout.prop(self,"model");self.layout.prop(self,"token");self.layout.prop(self,"clear_token");self.layout.prop(self,"discover");self.layout.prop(self,"test_connection")
         self.layout.label(text="Connection is used only when Local AI is selected.")
         self.layout.label(text="No automatic switch to ChatGPT or paid API.")
     def execute(self,context):
@@ -116,6 +117,10 @@ class WM_OT_aurora_local_ai_config(Operator):
             if self.discover:
                 ids=model_ids()
                 self.report({'INFO'},"Models: "+(", ".join(ids[:8]) if ids else "none reported"))
+            if self.test_connection:
+                answer=request([{"role":"user","content":"Reply with the single word connected."}],self.model)
+                if not answer.strip():raise RuntimeError("Local endpoint returned no answer.")
+                self.report({'INFO'},"Local provider connection and model response succeeded.")
         except (OSError,ValueError,RuntimeError) as exc:self.report({'ERROR'},str(exc));return {'CANCELLED'}
         return {'FINISHED'}
 
