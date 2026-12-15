@@ -152,3 +152,7 @@ Collection-scope protection added. No tests/builds started.
 ## Local connection check progress
 
 Explicit local endpoint test action added. No live endpoint request or tests performed.
+
+## GitHub Asset Library integration progress
+
+GitHub download registration in Asset Library added. No live transfers/tests/builds.

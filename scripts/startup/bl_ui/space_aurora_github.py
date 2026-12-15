@@ -218,6 +218,8 @@ class VIEW3D_OT_aurora_github_fetch_asset(Operator):
         if not online():return {'CANCELLED'}
         try:
             target,digest,size=gh.download_asset(root(),self.repo,self.ref,self.path.strip())
+            from . import aurora_asset_library as asset_library
+            asset_library.register_external_asset(target,f"{self.repo}@{self.ref}/{self.path.strip()}")
         except (RuntimeError,ValueError,OSError) as exc:
             self.report({'ERROR'},str(exc));return {'CANCELLED'}
         context.scene["aurora_last_github_asset"]=target

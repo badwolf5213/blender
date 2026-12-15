@@ -163,3 +163,7 @@ Collection-level protection: P. Explicit user-selected collection scope now prop
 ## Local connection check progress
 
 Local AI connection check: P. User-triggered test request and model-ID discovery implemented. Runtime-specific capability checks and model vision/streaming detection remain pending.
+
+## GitHub Asset Library integration progress
+
+GitHub to Asset Library flow: P. Downloads are added to local cache/index with source provenance. Transfer progress/cancel, version comparisons and selection-based browse/download remain outstanding.

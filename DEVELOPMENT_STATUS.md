@@ -176,3 +176,7 @@ Protection controls can optionally apply a selected protection state to all obje
 ## Local connection check progress
 
 Local AI provider settings now optionally perform an explicit test prompt against the configured endpoint/model and report whether a response was returned. The test never switches providers.
+
+## GitHub Asset Library integration progress
+
+Successfully downloaded authorized GitHub assets are registered in the local Asset Library cache with their repository/ref/path provenance and a draft status.

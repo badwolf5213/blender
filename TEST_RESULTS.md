@@ -158,3 +158,7 @@ Collection-wide protection scope is untested.
 ## Local connection check progress
 
 Local endpoint connection test UI is untested. No Rain service was contacted.
+
+## GitHub Asset Library integration progress
+
+GitHub Asset Library registration is untested.

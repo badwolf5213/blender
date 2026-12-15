@@ -46,6 +46,20 @@ def _save(data):
         tmp.unlink(missing_ok=True)
 
 
+def register_external_asset(path,source):
+    path=Path(path).resolve()
+    if not path.is_file():raise ValueError("Downloaded asset is unavailable.")
+    data=_load();root=str(path.parents[1] if path.parent.parent.name=="aurora-github-assets" else path.parent)
+    data["roots"]=sorted(set(data.get("roots",[])+[root]))
+    stat=path.stat();suffix=path.suffix.lower()
+    record={"path":str(path),"name":path.name,"type":TYPES.get(suffix,"Repository Asset"),"size":stat.st_size,
+            "modified":stat.st_mtime,"root":root,"source":str(source)[:500]}
+    data["assets"]=[x for x in data.get("assets",[]) if x.get("path")!=str(path)]+[record]
+    data.setdefault("metadata",{})[str(path)]={"status":"DRAFT","favorite":False,"tags":["GitHub"],"description":"Fetched from "+str(source)[:450]}
+    _save(data)
+    return record
+
+
 def _sha256(path):
     digest = hashlib.sha256()
     with path.open("rb") as stream:

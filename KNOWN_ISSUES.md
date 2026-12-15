@@ -156,3 +156,7 @@ Collection scope flags all objects in collections containing the selected object
 ## Local connection check progress
 
 Local endpoint test sends a brief request only when the user checks the test option. Compatibility depends on OpenAI-style chat completion support.
+
+## GitHub Asset Library integration progress
+
+GitHub-fetched assets are marked Draft and stored in the local cache. Refreshing the index scans the cache root as well as configured roots.

@@ -177,3 +177,7 @@ Continue protection scope refinements, module implementation and remaining plann
 ## Local connection check progress
 
 Continue endpoint capabilities and remaining roadmap modules; do not start the deferred test cycle yet.
+
+## GitHub Asset Library integration progress
+
+Continue browse/download progress controls and complete remaining roadmap items before testing.
