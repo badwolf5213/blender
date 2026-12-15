@@ -2,7 +2,9 @@ name: Aurora Nexus Windows preview
 on:
   push:
     branches: [aurora-studio-development]
-    paths: ['.github/workflows/aurora-nexus-preview.yml']
+    paths:
+      - '.github/workflows/aurora-nexus-preview.yml'
+      - 'scripts/presets/interface_theme/Aurora_Midnight.xml'
   workflow_dispatch:
 permissions:
   contents: read
