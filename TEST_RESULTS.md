@@ -14,3 +14,5 @@ Nexus identity and local Alice preferences regression checks added; awaiting act
 Run 49436371903: Windows and Linux module smoke tests passed, including Nexus identity, Alice label and local profile persistence, prior model/preflight/export tests; Linux six DAE schema fixtures passed. Run 49436477098 also succeeded. Run 49436477245 artwork render and native Windows launcher compilation succeeded; launcher smoke test passed but launcher-specific configuration/theme/compatibility test returned nonzero. No installer was published. Diagnostic run 49436710088 was started with child-process log capture; do not mark this test as passed until logs confirm.
 
 Diagnostic run 49436710088 confirmed the launcher configuration path is isolated under AppData/Roaming/Aurora Systems/Aurora Nexus/5.3. The 5.3 preset loader requires ThemeStyle in addition to Theme; 5.4 requires only Theme. Added empty ThemeStyle to preserve default font style while satisfying the 5.3 parser; awaiting rerun.
+
+Alice direct actions tests added; pending CI. Prior Nexus 1.0.0 release 49436893251 successfully published after launcher, install and uninstall tests.

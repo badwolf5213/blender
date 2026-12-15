@@ -21,3 +21,5 @@ Status key: I = implemented in source; T = tested; P = partial; N = not started;
 19. Distribution: P baseline runtime preview published, new milestone not yet packaged.
 
 Branding directive: P centralized identity, artwork, Alice labels/local settings, about, theme preset, launcher/installer sources; native compiled icon/title, full theme, startup experience, migration, project memory and remaining UI require verification/implementation.
+
+Controlled Alice action execution: P first bounded modeling operation set and recovery copy, no unrestricted execution; tests pending. Existing protection is conservative and not a complete component protection system.

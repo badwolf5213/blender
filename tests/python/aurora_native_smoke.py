@@ -34,7 +34,7 @@ else:
 try:
     nexus, exporter, ai, studio, preflight = modules
     assert bpy.ops.wm.nexus_about.get_rna_type()
-    assert "Aurora Nexus 1.0.0" in nexus.info() and bpy.app.version_string in nexus.info()
+    assert ("Aurora Nexus " + nexus.brand.VERSION) in nexus.info() and bpy.app.version_string in nexus.info()
     assert ai.VIEW3D_OT_aurora_ai_ask.bl_label == "Ask Alice"
     with __import__("tempfile").TemporaryDirectory() as folder:
         with patch.object(nexus, "_profile_path", return_value=Path(folder) / "alice.json"):
@@ -92,7 +92,7 @@ try:
         return result
 
     exporter._export = recording_export
-    for test in ("aurora_opensim_export_test.py", "aurora_opensim_rig_test.py", "aurora_opensim_edge_test.py", "aurora_studio_test.py", "aurora_preflight_test.py"):
+    for test in ("aurora_opensim_export_test.py", "aurora_opensim_rig_test.py", "aurora_opensim_edge_test.py", "aurora_studio_test.py", "aurora_preflight_test.py", "aurora_alice_actions_test.py"):
         runpy.run_path(str(root / "tests/python" / test), run_name="__main__")
         print("PASS:", test)
 

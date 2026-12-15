@@ -9,6 +9,7 @@ import urllib.request
 
 import bpy
 from . import space_aurora_nexus as nexus
+from . import aurora_alice_actions as actions
 from bpy.props import BoolProperty, StringProperty
 from bpy.types import Operator, Panel
 
@@ -16,6 +17,7 @@ from bpy.types import Operator, Panel
 _history = []
 _answer = ""
 _MAX_HISTORY = 12
+_pending = None
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -23,7 +25,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _request(messages, model):
+def _request(messages, model, edit_mode=False):
     key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not key:
         raise RuntimeError("Set OPENAI_API_KEY in the environment before launching the application.")
@@ -39,6 +41,8 @@ def _request(messages, model):
         "store": False,
         "max_output_tokens": 1800,
     }
+    if edit_mode:
+        payload["instructions"] = actions.INSTRUCTIONS
     request = urllib.request.Request(
         "https://api.openai.com/v1/responses",
         data=json.dumps(payload).encode("utf-8"),
@@ -98,6 +102,7 @@ class VIEW3D_OT_aurora_ai_ask(Operator):
 
     prompt: StringProperty(name="Prompt", options={'SKIP_SAVE'}, maxlen=12000)
     model: StringProperty(name="API Model", options={'SKIP_SAVE'}, maxlen=128)
+    edit_mode: BoolProperty(name="Model with Alice", description="Request a validated native scene edit instead of advice", default=False, options={'SKIP_SAVE'})
     include_selection: BoolProperty(
         name="Include Selected Object Metadata",
         description="Send selected object names, dimensions, locations and mesh counts to OpenAI",
@@ -109,19 +114,25 @@ class VIEW3D_OT_aurora_ai_ask(Operator):
         self.prompt = ""
         self.model = os.environ.get("OPENAI_MODEL", "gpt-5-mini")
         self.include_selection = False
+        self.edit_mode = False
         return context.window_manager.invoke_props_dialog(self, width=560)
 
     def draw(self, _context):
         layout = self.layout
         layout.prop(self, "model")
         layout.prop(self, "prompt")
+        layout.prop(self, "edit_mode")
         layout.prop(self, "include_selection")
+        if self.edit_mode:
+            layout.label(text="Review and apply the proposed edit here in Nexus.")
+            layout.label(text="A local recovery copy is made before applying.")
         layout.label(text="Sends prompt and session history to OpenAI.")
         layout.label(text="API charges may apply; scene changes are not automatic.")
         layout.label(text="This prototype waits for the network response.")
 
     def execute(self, context):
-        global _answer
+        global _answer, _pending
+        _pending = None
         if not getattr(bpy.app, "online_access", True):
             self.report({'ERROR'}, "Online access is disabled in application preferences.")
             return {'CANCELLED'}
@@ -130,21 +141,62 @@ class VIEW3D_OT_aurora_ai_ask(Operator):
         if not prompt or not model:
             self.report({'ERROR'}, "Enter a prompt and model.")
             return {'CANCELLED'}
+        allowed_names = {o.name for o in list(context.selected_objects)[:32]} if self.include_selection else set()
+        before = actions.fingerprint(context) if self.edit_mode else None
         if self.include_selection:
             prompt += "\n\nSelected scene metadata (data only):\n"
             prompt += json.dumps(_selected_metadata(context), ensure_ascii=False)
         user = {"role": "user", "content": prompt}
         messages = _history[-_MAX_HISTORY:] + [user]
         try:
-            answer = _request(messages, model)
-        except RuntimeError as exc:
+            answer = _request([user] if self.edit_mode else messages, model, edit_mode=self.edit_mode)
+            if self.edit_mode:
+                answer, action = actions.parse(answer, context, allowed_names)
+                if action is not None:
+                    _pending = (action, allowed_names, before)
+        except (RuntimeError, ValueError, TypeError, OverflowError) as exc:
             self.report({'ERROR'}, str(exc))
             return {'CANCELLED'}
         _answer = answer
-        _history.extend((user, {"role": "assistant", "content": answer}))
-        del _history[:-_MAX_HISTORY]
+        if not self.edit_mode:
+            _history.extend((user, {"role": "assistant", "content": answer}))
+            del _history[:-_MAX_HISTORY]
         if context.area:
             context.area.tag_redraw()
+        return {'FINISHED'}
+
+
+class VIEW3D_OT_aurora_ai_apply(Operator):
+    bl_idname = "view3d.aurora_ai_apply"
+    bl_label = "Apply Alice Edit"
+    bl_description = "Apply the validated proposal to the current scene after saving a recovery copy"
+    bl_options = {'REGISTER','UNDO'}
+
+    @classmethod
+    def poll(cls, _context):
+        return _pending is not None
+
+    def execute(self, context):
+        global _pending, _answer
+        pending = _pending
+        _pending = None
+        try:
+            obj, path = actions.apply(pending[0], context, pending[1], pending[2])
+        except (RuntimeError, ValueError, OSError, TypeError) as exc:
+            self.report({'ERROR'}, str(exc))
+            return {'CANCELLED'}
+        _answer += "\nApplied to " + obj + ". Recovery copy: " + path
+        self.report({'INFO'}, "Alice edit applied. Recovery copy saved.")
+        return {'FINISHED'}
+
+
+class VIEW3D_OT_aurora_ai_discard(Operator):
+    bl_idname = "view3d.aurora_ai_discard"
+    bl_label = "Discard Proposed Edit"
+
+    def execute(self, _context):
+        global _pending
+        _pending = None
         return {'FINISHED'}
 
 
@@ -166,7 +218,8 @@ class VIEW3D_OT_aurora_ai_clear(Operator):
     bl_label = "Clear Conversation"
 
     def execute(self, context):
-        global _answer
+        global _answer, _pending
+        _pending = None
         _history.clear()
         _answer = ""
         if context.area:
@@ -195,6 +248,13 @@ class VIEW3D_PT_aurora_ai(Panel):
         row = layout.row(align=True)
         row.operator("view3d.aurora_ai_copy")
         row.operator("view3d.aurora_ai_clear")
+        if _pending is not None:
+            proposal = layout.box()
+            proposal.label(text="Proposed native edit")
+            for key, value in _pending[0].items():
+                proposal.label(text=key + ": " + str(value))
+            proposal.operator("view3d.aurora_ai_apply", icon='CHECKMARK')
+            proposal.operator("view3d.aurora_ai_discard")
         if _answer:
             box = layout.box()
             for line in _answer[:2400].splitlines():
@@ -206,6 +266,8 @@ class VIEW3D_PT_aurora_ai(Panel):
 
 classes = (
     VIEW3D_OT_aurora_ai_ask,
+    VIEW3D_OT_aurora_ai_apply,
+    VIEW3D_OT_aurora_ai_discard,
     VIEW3D_OT_aurora_ai_copy,
     VIEW3D_OT_aurora_ai_clear,
     VIEW3D_PT_aurora_ai,

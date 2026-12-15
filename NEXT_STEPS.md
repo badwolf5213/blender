@@ -13,3 +13,5 @@ Milestones 1 and 2 runtime tests passed. Next: interactive workspace verificatio
 Verify Nexus artwork rendering, branded installer, launcher isolation and installed smoke tests; continue functional master directive. Do not claim full rebrand until native engine tests pass.
 
 Nexus: inspect diagnostic run 49436710088 and correct the actual failure; validate installed launcher, theme, separate configuration and BLEND compatibility, then verify GUI splash, title, taskbar and icon on compiled engine. Continue the existing master development directive, especially controlled AI scene edits, component protection and project memory.
+
+Verify Alice direct scene operations in runtime tests and the packaged Windows preview, then expand batch operations, material/UV editing, local project memory and reference support.

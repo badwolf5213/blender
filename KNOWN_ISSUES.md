@@ -12,3 +12,5 @@
 - Nexus preview executable is a branded launcher for modified upstream engine, not a compiled replacement engine. Native title/resource edits are not compiled yet. Original engine taskbar icon, upstream internal branding, startup interactivity, project memory and full theme verification pending.
 
 - First Nexus launcher-specific configuration/theme/BLEND compatibility test failed with no captured Python error; diagnostic capture added for subsequent run. Installer publication is blocked until this test and install/uninstall tests pass.
+
+Alice edit mode handles one bounded operation per prompt; requires explicit apply. No live account/project sync, reference image support, freeform mesh generation, asynchronous network or comprehensive indirect dependency tracking. API key remains required. Recovery copies consume local disk; no automatic deletion.
