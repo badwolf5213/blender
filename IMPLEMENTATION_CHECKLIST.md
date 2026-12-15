@@ -7,7 +7,7 @@ Status key: I = implemented in source; T = tested; P = partial; N = not started;
 5. Materials/UV: N.
 6. AI scene control and recovery: P existing chat and read-only metadata; controlled actions, responsive transport, reference images, history and checkpointing pending.
 7. Source of Truth/protection: N.
-8. Preflight: P read-only source geometry/material/UV/weight inspector, report export and object focus implemented; evaluated mesh, full visual/physics/LOD checks and safe fix operations pending.
+8. Preflight: P read-only source geometry/material/UV/weight inspector, report export and object focus tested on Windows/Linux; evaluated mesh, full visual/physics/LOD checks and safe fix operations pending.
 9. LOD/physics/rig inspector: P rigged/fitted exporter; LOD/physics and inspector pending.
 10. OpenSim preview: N.
 11. AI visual inspector: N.

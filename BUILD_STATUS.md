@@ -3,3 +3,5 @@
 - Baseline runtime preview CI: https://github.com/badwolf5213/blender/actions/runs/49431466693 (build and publish succeeded).
 - Full source build: https://github.com/badwolf5213/blender/actions/runs/49429672283 (asset recovery and dependency stage completed; compiling at review time).
 - Development branch: aurora-studio-development. Only module smoke workflow triggers on this branch; no automatic full compilation or release from routine changes.
+
+Studio milestone 2 CI succeeded on Windows/Linux. New Studio preview packaging uses verified upstream 5.3.0 runtime with native startup integration and tests installed application. Full source build from previous branch remains independent; no automatic full recompile on development branch.

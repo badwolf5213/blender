@@ -1,14 +1,14 @@
-name: Aurora fast Windows runtime preview
+name: Aurora Studio Windows runtime preview
 on:
   push:
-    branches: [aurora-ai-native]
+    branches: [aurora-studio-development]
     paths: ['.github/workflows/aurora-runtime-preview.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   preview:
-    if: github.ref == 'refs/heads/aurora-ai-native'
+    if: github.ref == 'refs/heads/aurora-studio-development'
     runs-on: windows-latest
     timeout-minutes: 45
     env:
@@ -63,7 +63,7 @@ jobs:
           New-Item -ItemType Directory -Force $out | Out-Null
           $commit = $env:GITHUB_SHA.Substring(0,12)
           @"
-          Aurora Blender 5.3.0 upstream-runtime preview
+          Aurora Blender 5.3.0 Studio upstream-runtime preview
           Uses the official 5.3.0 binary with modified built-in startup Python modules.
           NOT compiled from the custom 5.4 source tree.
           Upstream corresponding source: https://github.com/blender/blender/tree/v5.3.0
@@ -73,21 +73,22 @@ jobs:
           "@ | Set-Content -Encoding UTF8 "$stage/AURORA-BUILD.txt"
           $source = Join-Path $stage 'aurora-modification-source'
           New-Item -ItemType Directory -Force $source | Out-Null
-          Copy-Item scripts/startup/bl_ui/io_aurora_opensim.py,scripts/startup/bl_ui/aurora_opensim_skin.py,scripts/startup/bl_ui/space_aurora_ai.py,build_files/aurora/bundle-runtime-preview.py,build_files/aurora/windows-installer.iss $source
-          tar.exe -a -cf "$out/Aurora-blender-5.3-Runtime-Preview-Portable.zip" -C "$stage" .
+          Copy-Item scripts/startup/bl_ui/io_aurora_opensim.py,scripts/startup/bl_ui/aurora_opensim_skin.py,scripts/startup/bl_ui/space_aurora_ai.py,scripts/startup/bl_ui/space_aurora_studio.py,scripts/startup/bl_ui/space_aurora_preflight.py,build_files/aurora/bundle-runtime-preview.py,build_files/aurora/windows-installer.iss $source
+          Copy-Item DEVELOPMENT_STATUS.md,IMPLEMENTATION_CHECKLIST.md,TEST_RESULTS.md,KNOWN_ISSUES.md,NEXT_STEPS.md,BUILD_STATUS.md $source
+          tar.exe -a -cf "$out/Aurora-blender-5.3-Studio-Preview-Portable.zip" -C "$stage" .
           if ($LASTEXITCODE) { throw "ZIP failed" }
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
           if (!(Test-Path $iscc)) { choco install innosetup --yes --no-progress; if ($LASTEXITCODE) { throw "Inno Setup failed" } }
           $iss = Join-Path $source 'windows-installer.iss'
           (Get-Content $iss -Raw).Replace('Aurora Blender Preview','Aurora Blender Runtime Preview') | Set-Content -Encoding UTF8 $iss
-          & $iscc "/DAppVersion=5.3.0" "/DCommitId=runtime-$commit" "/DStagePath=$stage" "/DOutputPath=$out" "/FAurora-blender-5.3-Runtime-Preview-Setup" "$iss"
+          & $iscc "/DAppVersion=5.3.0" "/DCommitId=runtime-$commit" "/DStagePath=$stage" "/DOutputPath=$out" "/FAurora-blender-5.3-Studio-Preview-Setup" "$iss"
           if ($LASTEXITCODE) { throw "Setup compiler failed" }
       - name: Verify actual installer
         shell: pwsh
         run: |
           $out = Join-Path $env:GITHUB_WORKSPACE 'preview-dist'
           $dest = Join-Path $env:RUNNER_TEMP 'preview-install-test'
-          $setup = Join-Path $out 'Aurora-blender-5.3-Runtime-Preview-Setup.exe'
+          $setup = Join-Path $out 'Aurora-blender-5.3-Studio-Preview-Setup.exe'
           if (!(Test-Path $setup)) { throw "Setup missing" }
           $proc = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR="' + $dest + '"')) -Wait -PassThru
           if ($proc.ExitCode -ne 0) { throw "Installer failed" }
@@ -117,5 +118,5 @@ jobs:
           set -euo pipefail
           cd dist
           sha256sum -c SHA256SUMS.txt
-          tag="aurora-runtime-preview-${GITHUB_SHA:0:12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Aurora Blender 5.3.0 Windows Runtime Preview" --notes "Official 5.3.0 executable with Aurora built-in Python changes; not a full custom source compilation. Upstream corresponding source: https://github.com/blender/blender/tree/v5.3.0. Aurora changes and build scripts are in the tagged revision. Unsigned experimental release; AI API and in-world OpenSim compatibility are not certified." ./*.exe ./*.zip SHA256SUMS.txt
+          tag="aurora-studio-preview-${GITHUB_SHA:0:12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Aurora Blender 5.3.0 OpenSim Studio Preview" --notes "Official 5.3.0 executable with Aurora built-in Studio modeling panels, preflight inspector, AI chat and static/rigged/fitted DAE exporter; not a full custom source compilation. Upstream corresponding source: https://github.com/blender/blender/tree/v5.3.0. Aurora changes and build scripts are in the tagged revision. Unsigned experimental release; AI API and in-world OpenSim compatibility are not certified." ./*.exe ./*.zip SHA256SUMS.txt

@@ -7,3 +7,5 @@
 6. Package milestone preview only after tests; maintain full source release verification.
 
 Preflight source implementation and a workspace duplication control are now included. Verify runtime regression and actual GUI layout before expanding automatic fixes or generating a new release.
+
+Milestones 1 and 2 runtime tests passed. Next: interactive workspace verification and true toolbar/profile design; add UV/material and component protection workflows; add AI scene editing only through validated operations with checkpoints. Native package reference review confirmed content-addressed compressed geometry blocks, actual LLSD encode/readback and object XML helpers; avoid importing private project assets into public fork. Obtain standalone authorized serializer source and verify it before generalized packaging.

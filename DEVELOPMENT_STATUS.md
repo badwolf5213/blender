@@ -6,3 +6,5 @@ Milestone 1: native OpenSim Studio sidebar with persistent profile selector, nin
 Read IMPLEMENTATION_CHECKLIST.md for remaining scope. Private NLG references were consulted; no private asset or server credentials are copied into this public fork.
 
 Milestone 1 tests: Windows and Linux passed, run 49433161649. Milestone 2: read-only preflight inspector, JSON reporting, issue-object focus, explicit workspace duplication. New module pending runtime CI. No live grid operations.
+
+Milestone 2 module tests passed Windows and Linux (49433465683): source inspection, issue focus and report export. Workspace duplication control remains GUI-unverified. New Studio preview workflow publishes only after bundled startup and installer smoke tests. Full native compile remains independently in progress at this review.
