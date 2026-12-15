@@ -12,6 +12,8 @@ on:
       - 'scripts/startup/bl_ui/aurora_alice_chatgpt.py'
       - 'scripts/startup/bl_ui/aurora_alice_memory.py'
       - 'tests/python/aurora_nexus_launch_test.py'
+      - 'scripts/startup/bl_ui/aurora_github.py'
+      - 'scripts/startup/bl_ui/space_aurora_github.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -137,7 +139,7 @@ jobs:
           New-Item -ItemType Directory -Force $source | Out-Null
           Copy-Item build_files/aurora/branding "$source/branding" -Recurse
           Copy-Item scripts/startup/bl_ui/*aurora*.py "$source"
-          Copy-Item scripts/presets/interface_theme/Aurora_Midnight.xml,build_files/aurora/bundle-runtime-preview.py,AURORA_NEXUS.md,AURORA_CHATGPT.md,DEVELOPMENT_STATUS.md,KNOWN_ISSUES.md,TEST_RESULTS.md "$source"
+          Copy-Item scripts/presets/interface_theme/Aurora_Midnight.xml,build_files/aurora/bundle-runtime-preview.py,AURORA_NEXUS.md,AURORA_CHATGPT.md,AURORA_GITHUB.md,DEVELOPMENT_STATUS.md,KNOWN_ISSUES.md,TEST_RESULTS.md "$source"
           @"
           Aurora Nexus $version — runtime preview
           Official Blender 5.3.0 engine with native modified Python UI and AuroraNexus.exe launcher.

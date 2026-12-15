@@ -25,3 +25,5 @@ Branding directive: P centralized identity, artwork, Alice labels/local settings
 Controlled Alice action execution: P first bounded modeling operation set and recovery copy, no unrestricted execution; tests pending. Existing protection is conservative and not a complete component protection system.
 
 1.0.3 authentication: P implemented public OAuth and direct plan inference, opt-in local memory, no API fallback, account selection, DPAPI. Pending live Business entitlement verification and Windows interactive acceptance. No private account APIs.
+
+GitHub read integration: P implementation; registration and live test pending. Git/LFS, publishing and write controls not implemented.

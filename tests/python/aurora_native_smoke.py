@@ -94,7 +94,7 @@ try:
         return result
 
     exporter._export = recording_export
-    for test in ("aurora_opensim_export_test.py", "aurora_opensim_rig_test.py", "aurora_opensim_edge_test.py", "aurora_studio_test.py", "aurora_preflight_test.py", "aurora_alice_actions_test.py", "aurora_alice_chatgpt_test.py"):
+    for test in ("aurora_opensim_export_test.py", "aurora_opensim_rig_test.py", "aurora_opensim_edge_test.py", "aurora_studio_test.py", "aurora_preflight_test.py", "aurora_alice_actions_test.py", "aurora_alice_chatgpt_test.py", "aurora_github_test.py"):
         runpy.run_path(str(root / "tests/python" / test), run_name="__main__")
         print("PASS:", test)
 

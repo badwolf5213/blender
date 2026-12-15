@@ -17,3 +17,5 @@ Nexus: inspect diagnostic run 49436710088 and correct the actual failure; valida
 Verify Alice direct scene operations in runtime tests and the packaged Windows preview, then expand batch operations, material/UV editing, local project memory and reference support.
 
 Finish 1.0.3 CI and verify published installer, then user signs in to intended Business workspace, verifies plan inference, checks admin permissions and limits if denied, tests local history and sign-out. Expand scene edits and user-approved workflow memory only after acceptance.
+
+Register/install GitHub App with device flow, verify actual account access, then implement safe asset retrieval and Git/LFS version control with explicit review.

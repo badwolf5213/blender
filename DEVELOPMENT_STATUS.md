@@ -18,3 +18,5 @@ Alice direct modeling milestone: native validated action proposals and apply/dis
 Nexus 1.0.1 published after successful direct Alice action regression and install/uninstall tests (49438756673). 1.0.2 adds masked setup credential prompt, Windows vault retrieval and Alice settings management. Runtime and installer tests pending.
 
 1.0.3: official local ChatGPT plan OAuth, preferred provider, explicit per-request API billing consent, stream completion checks, encrypted Windows session records, renewal/revocation, account switching, scoped local project notes/history. Automated tests and live authorization pending. No ChatGPT project/history import API.
+
+1.0.4: Native GitHub Workspace read-only preview, device flow, DPAPI, renewal, app-installation repo enumeration, project links, directory browsing and opt-in Alice document context. Actual app registration and live authorization pending.
