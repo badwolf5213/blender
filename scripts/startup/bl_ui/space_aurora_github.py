@@ -40,6 +40,12 @@ class VIEW3D_OT_aurora_github_login(Operator):
         if not online():return {'CANCELLED'}
         try:device=gh.start(self.client.strip())
         except (RuntimeError,ValueError,KeyError) as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
+        try:
+            rows = _visible(_current_link())
+        except (RuntimeError, OSError):
+            return {'CANCELLED'}
+        if not rows:
+            return {'CANCELLED'}
         context.window_manager.clipboard=device["user_code"]
         webbrowser.open("https://github.com/login/device")
         self.report({'INFO'},"Enter GitHub code "+device["user_code"]+" (copied to clipboard). Esc cancels.")
@@ -70,6 +76,8 @@ class VIEW3D_OT_aurora_github_logout(Operator):
     def invoke(self,context,event):return context.window_manager.invoke_confirm(self,event)
     def execute(self,context):
         if VIEW3D_OT_aurora_github_login._busy:return {'CANCELLED'}
+        _listing.clear()
+        _repos.clear()
         try:gh.disconnect(root())
         except (RuntimeError,OSError) as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
         self.report({'INFO'},"Local credentials removed. Revoke remote access in GitHub settings.")
@@ -92,7 +100,7 @@ class VIEW3D_OT_aurora_github_link(Operator):
             records=gh.repositories(root())
             _repos=[(r["name"],r["name"],"Default branch: "+r["branch"]) for r in records]
             if not _repos:raise gh.GitHubError("Install your GitHub App on selected repositories first.")
-            saved=gh.linked(root(),bpy.data.filepath)
+            saved=_current_link()
             self.repo=saved.get("repo") if saved.get("repo") in {r["name"] for r in records} else records[0]["name"]
             self.ref=saved.get("ref","") or next(r["branch"] for r in records if r["name"]==self.repo)
             self.docs=";".join(saved.get("docs",[]))
@@ -104,6 +112,7 @@ class VIEW3D_OT_aurora_github_link(Operator):
         self.layout.label(text="No contents go to OpenAI unless you opt in on Ask Alice.")
     def execute(self,context):
         if not online():return {'CANCELLED'}
+        _listing.clear()
         try:gh.link(root(),bpy.data.filepath,self.repo,self.ref.strip(),[p.strip() for p in self.docs.split(";") if p.strip()])
         except (RuntimeError,ValueError,OSError) as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
         self.report({'INFO'},"GitHub project linked.");return {'FINISHED'}
@@ -112,26 +121,64 @@ class VIEW3D_OT_aurora_github_unlink(Operator):
     bl_idname="view3d.aurora_github_unlink"
     bl_label="Unlink GitHub Project"
     def execute(self,context):
+        _listing.clear()
         try:gh.unlink(root(),bpy.data.filepath)
         except (RuntimeError,OSError) as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
         return {'FINISHED'}
 
-_listing=[]
+_listing = []
+_listing_scope = None
+
+
+def _current_link():
+    info = gh.linked(root(), bpy.data.filepath)
+    if info:
+        session = gh._load(root())
+        if not session.get("access_token") or (info["account"], info["client"]) != (session["id"], session["client"]):
+            return {}
+    return info
+
+
+def _scope(info):
+    return (bpy.data.filepath, info["account"], info["client"], info["repo"], info["ref"])
+
+
+def _visible(info):
+    return _listing if info and _listing_scope == _scope(info) else []
+
+
+
 class VIEW3D_OT_aurora_github_browse(Operator):
     bl_idname="view3d.aurora_github_browse"
     bl_label="Browse Linked Repository"
+    branches: bpy.props.BoolProperty(name="List branches instead of files", options={'SKIP_SAVE'})
+    query: StringProperty(name="Filter names", maxlen=255, options={'SKIP_SAVE'})
     directory: StringProperty(name="Directory (blank = root)",maxlen=1000)
     def invoke(self,context,event):
         self.directory=""
+        self.query=""
+        self.branches=False
         return context.window_manager.invoke_props_dialog(self,width=550)
-    def draw(self,context):self.layout.prop(self,"directory")
+    def draw(self,context):
+        self.layout.prop(self, "branches")
+        if not self.branches:
+            self.layout.prop(self, "directory")
+        self.layout.prop(self, "query")
     def execute(self,context):
-        global _listing
+        global _listing_scope
+        _listing.clear()
         if not online():return {'CANCELLED'}
         try:
-            info=gh.linked(root(),bpy.data.filepath)
+            info=_current_link()
             if not info:raise gh.GitHubError("Link a GitHub project first.")
-            _listing=gh.browse(root(),info["repo"],info["ref"],self.directory.strip())
+            if self.branches:
+                rows = [{"type": "branch", "path": name} for name in gh.branches(root(), info["repo"])]
+            else:
+                rows = gh.browse(root(), info["repo"], info["ref"], self.directory.strip())
+            query = self.query.strip().casefold()
+            _listing_scope = _scope(info)
+            _listing.extend(row for row in rows if query in row["path"].casefold())
+            self.report({'INFO'}, f"{len(_listing)} matching entries")
         except (RuntimeError,OSError) as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
         return {'FINISHED'}
 
@@ -139,7 +186,13 @@ class VIEW3D_OT_aurora_github_copy_listing(Operator):
     bl_idname="view3d.aurora_github_copy_listing"
     bl_label="Copy Repository Listing"
     def execute(self,context):
-        context.window_manager.clipboard="\n".join(x["type"]+" "+x["path"] for x in _listing)
+        try:
+            rows = _visible(_current_link())
+        except (RuntimeError, OSError):
+            return {'CANCELLED'}
+        if not rows:
+            return {'CANCELLED'}
+        context.window_manager.clipboard="\n".join(x["type"]+" "+x["path"] for x in rows)
         return {'FINISHED'}
 
 class VIEW3D_PT_aurora_github(Panel):
@@ -154,14 +207,14 @@ class VIEW3D_PT_aurora_github(Panel):
         l.operator("view3d.aurora_github_logout")
         l.operator("wm.url_open",text="Manage Authorized GitHub Apps").url="https://github.com/settings/applications"
         l.operator("view3d.aurora_github_link")
-        try:info=gh.linked(root(),bpy.data.filepath)
+        try:info=_current_link()
         except gh.GitHubError:info={}
         if info:
             l.label(text=info["repo"]+" @ "+info["ref"])
             for doc in info["docs"]:l.label(text=doc)
             l.operator("view3d.aurora_github_unlink")
             l.operator("view3d.aurora_github_browse")
-            if _listing:
+            if _visible(info):
                 l.operator("view3d.aurora_github_copy_listing")
                 for item in _listing[:30]:l.label(text=item["type"]+" "+item["path"])
                 if len(_listing)>30:l.label(text="Copy listing for all entries.")

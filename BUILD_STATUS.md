@@ -16,3 +16,7 @@ Prior Studio release remains available, unchanged. Branding source e44870c; pack
 1.0.4 Windows preview build requested after GitHub source commit. Prior 1.0.3 build left running; no cancellations.
 
 **Packaging hold (2026-12-14):** Per Nikki, no installer, portable release, or full release build may be started during feature development. Packaging workflows on this branch are manual-only. Keep lightweight source and regression tests enabled. Resume packaging only on explicit approval after feature completion. Do not interrupt existing runs without separate authorization or claim cancellation without evidence.
+
+## Development update · 2026-12-14
+
+Blender 4.3.2 headless module tests only. No builds, workflow edits or packaging. The hold remains in effect.

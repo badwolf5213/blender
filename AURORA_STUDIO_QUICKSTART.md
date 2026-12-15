@@ -5,6 +5,6 @@ Create: choose a named primitive, enter dimensions/radius and segments, confirm.
 
 Preflight: inspect selection, active collection or scene. The report identifies source-mesh geometry, UV, material, transform and supported rig weight issues. Click object names to focus, export JSON for all findings, and reinspect after changes. No automatic repair or viewer certification. Open boundary and duplicate-position warnings may be intentional. Export DAE via the native File > Export menu or Studio panel.
 
-Aurora AI currently provides chat with optional selected object metadata; it cannot yet execute modeling operations. Use OPENAI_API_KEY before launch. No API key is needed for modeling or export.
+On the development branch, open Alice and choose Continue with ChatGPT. In Ask Alice enable Model with Alice and request a pedestal with a box base, cylindrical stem and spherical finial. Review the dimensions and centers for each part, then apply or discard. Apply saves a recovery copy. Manual API use is optional and separately billed. Local modeling and export work offline.
 
 This is an experimental 5.3 runtime preview, not the compiled 5.4 Alpha fork. Install alongside your current Blender; use disposable project copies. Existing full source build remains separate. No native package builder, Rain transfer or live region installation in this milestone.

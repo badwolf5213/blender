@@ -17,7 +17,11 @@ def read(root, blend_path, account):
     if not p.exists():return {"notes":"","history":[]}
     try:
         d=json.loads(p.read_text(encoding="utf-8"))
-        return {"notes":str(d.get("notes",""))[:12000],
+        if not isinstance(d, dict):
+            raise ValueError()
+        return {"standards":str(d.get("standards",""))[:4000],
+                "decisions":str(d.get("decisions",""))[:4000],
+                "notes":str(d.get("notes",""))[:12000],
                 "history":[m for m in d.get("history",[]) if isinstance(m,dict) and m.get("role") in ("user","assistant") and isinstance(m.get("content"),str)][-40:]}
     except (OSError,ValueError,TypeError):
         raise ValueError("Local Alice project history could not be read.") from None

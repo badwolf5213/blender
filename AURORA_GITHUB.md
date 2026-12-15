@@ -12,3 +12,7 @@ Official docs:
 https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app
 https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/refreshing-user-access-tokens
 https://docs.github.com/en/rest/apps/installations
+
+## Development update · 2026-12-14
+
+Browse Linked Repository can list branches or filter the current directory by a case-insensitive substring. Copy Repository Listing uses only the current project, account, app, repository and ref. To change the linked ref use Link GitHub Project. No checkout or remote changes.

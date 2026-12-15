@@ -27,3 +27,7 @@ Controlled Alice action execution: P first bounded modeling operation set and re
 1.0.3 authentication: P implemented public OAuth and direct plan inference, opt-in local memory, no API fallback, account selection, DPAPI. Pending live Business entitlement verification and Windows interactive acceptance. No private account APIs.
 
 GitHub read integration: P implementation; registration and live test pending. Git/LFS, publishing and write controls not implemented.
+
+## Development update · 2026-12-14
+
+T (Linux headless) assembly creation and rollback, project memory opt-in and filtered GitHub listing isolation. P overall multi-step editing and repository management. Decisions are advisory. Object protection flags remain separate.

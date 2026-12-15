@@ -31,3 +31,18 @@ with tempfile.TemporaryDirectory() as folder:
     assert gh.linked(root,"project.blend")=={}
     assert gh._linkpath(root,"project.blend")!=gh._linkpath(root,"other.blend")
 print("PASS: GitHub native controls, endpoint encoding, repository access checks, secret filter and project identity")
+
+from bl_ui import space_aurora_github as ui
+info = dict(repo="owner/allowed", account="1", client="client", ref="main")
+with patch.object(gh, "linked", return_value=info), patch.object(gh, "_load", return_value=dict(
+        id="1", client="client", access_token="fixture")) as session, patch.object(ui, "online", return_value=True), \
+        patch.object(gh, "branches", return_value=["main", "feature/Desk"]):
+    assert bpy.ops.view3d.aurora_github_browse(branches=True, query="DESK") == {'FINISHED'}
+    assert ui._visible(info) == [{"type":"branch", "path":"feature/Desk"}]
+    for field in ("account", "client", "repo", "ref"):
+        assert not ui._visible(dict(info, **{field:"other"}))
+    session.return_value["id"] = "2"
+    assert not ui._current_link()
+    assert bpy.ops.view3d.aurora_github_copy_listing() == {'CANCELLED'}
+    ui._listing.clear()
+print("PASS: branch filtering and listing isolation")

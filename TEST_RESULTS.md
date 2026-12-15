@@ -22,3 +22,7 @@ Alice direct actions tests added; pending CI. Prior Nexus 1.0.0 release 49436893
 1.0.3 tests cover completed SSE, truncated/failed response rejection, no manual API fallback, local project and account isolation, DPAPI round trip, and packaged signed ID-token validation with wrong audience/nonce rejection. No live sign-in or purchased inference in CI. Results pending.
 
 1.0.4 added mocked GitHub endpoint, repository scope, token type, credential filter, project-link identity and native operator tests. CI pending.
+
+## Development update · 2026-12-14
+
+Blender 4.3.2 Linux, factory startup with repository modules registered. aurora_alice_actions_test.py, aurora_github_test.py and aurora_alice_chatgpt_test.py passed. Real mesh, UV, recovery file contents, injected rollback, memory persistence and opt-in request checks passed. Stale selection rejection is expected. Simulated provider and branch responses. Windows DPAPI checks skipped on Linux. No live authorization, inference, interactive undo or Windows GUI verification. No workflow results returned for the hold commit or its three predecessors.

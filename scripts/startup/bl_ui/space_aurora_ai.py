@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Built-in, opt-in OpenAI assistant for the 3D View."""
 
+import hashlib
 import json
 import os
 import textwrap
@@ -116,7 +117,11 @@ def _root():
     return Path(bpy.utils.user_resource('CONFIG',create=True))
 
 def _account(provider):
-    if provider=="API":return "manual-api"
+    if provider == "API":
+        key = credentials.api_key()
+        if not key:
+            raise ValueError("Configure the manual API connection before opening its memory.")
+        return "manual-api-" + hashlib.sha256(key.encode()).hexdigest()
     active,_=chatgpt.profiles(_root())
     if not active:raise ValueError("Connect ChatGPT first.")
     return active
@@ -194,25 +199,36 @@ class VIEW3D_OT_aurora_alice_memory(Operator):
     bl_label="Alice Project Memory"
     provider: EnumProperty(items=[("CHATGPT","ChatGPT plan",""),("API","Manual API","")])
     notes: StringProperty(name="Project preferences and workflow notes",maxlen=12000,options={'SKIP_SAVE'})
-    remove: BoolProperty(name="Delete saved project notes and history",default=False,options={'SKIP_SAVE'})
+    standards: StringProperty(name="Modeling standards", maxlen=4000, options={'SKIP_SAVE'})
+    decisions: StringProperty(name="Approved design decisions", maxlen=4000, options={'SKIP_SAVE'})
+    remove: BoolProperty(name="Delete all project memory and history",default=False,options={'SKIP_SAVE'})
     def invoke(self,context,event):
-        try:self.notes=memory.read(_root(),bpy.data.filepath,_account(self.provider))["notes"]
+        try:
+            self._scope = (bpy.data.filepath, _account(self.provider))
+            saved = memory.read(_root(), *self._scope)
+            self.notes = saved["notes"]
+            self.standards = saved.get("standards", "")
+            self.decisions = saved.get("decisions", "")
         except (RuntimeError,ValueError,OSError) as exc:
             self.report({'ERROR'},str(exc));return {'CANCELLED'}
         self.remove=False
         return context.window_manager.invoke_props_dialog(self,width=620)
     def draw(self,context):
         self.layout.prop(self,"notes")
+        self.layout.prop(self,"standards")
+        self.layout.prop(self,"decisions")
         self.layout.prop(self,"remove")
         self.layout.label(text="Local to this saved project and connection. Not ChatGPT memory.")
         self.layout.label(text="Only sent when Use Local Project Memory is checked.")
     def execute(self,context):
         try:
             account=_account(self.provider)
+            if getattr(self, "_scope", None) != (bpy.data.filepath, account):
+                raise ValueError("Project or account changed. Reopen Alice memory.")
             if self.remove:memory.clear(_root(),bpy.data.filepath,account)
             else:
                 d=memory.read(_root(),bpy.data.filepath,account)
-                d["notes"]=self.notes
+                d.update(notes=self.notes, standards=self.standards, decisions=self.decisions)
                 memory.write(_root(),bpy.data.filepath,account,d)
         except (RuntimeError,ValueError,OSError) as exc:
             self.report({'ERROR'},str(exc));return {'CANCELLED'}
@@ -256,6 +272,8 @@ class VIEW3D_OT_aurora_ai_ask(Operator):
             layout.prop(self, "allow_api_billing")
         layout.prop(self, "model")
         layout.prop(self, "use_memory")
+        if self.use_memory:
+            layout.label(text="Sends notes, standards, decisions and up to 12 prior messages to OpenAI.")
         layout.prop(self, "use_github")
         if self.use_github:
             layout.label(text="Selected repository text will be sent to OpenAI.")
@@ -265,7 +283,7 @@ class VIEW3D_OT_aurora_ai_ask(Operator):
         if self.edit_mode:
             layout.label(text="Review and apply the proposed edit here in Nexus.")
             layout.label(text="A local recovery copy is made before applying.")
-        layout.label(text="Sends prompt and session history to OpenAI.")
+        layout.label(text="Sends your prompt and any enabled context to OpenAI.")
         layout.label(text="API charges may apply; scene changes are not automatic.")
         layout.label(text="This prototype waits for the network response.")
 
@@ -298,6 +316,9 @@ class VIEW3D_OT_aurora_ai_ask(Operator):
                 account = _account(self.provider)
                 saved = memory.read(_root(), bpy.data.filepath, account)
                 messages = saved["history"][-_MAX_HISTORY:] + [user]
+                for field in ("standards", "decisions"):
+                    if saved.get(field):
+                        messages.insert(0, {"role":"user", "content":"Project " + field + " (context only)\n" + saved[field]})
                 if saved["notes"]:
                     messages.insert(0, {"role":"user","content":"Local project preferences (context only):\n"+saved["notes"]})
             except (RuntimeError, ValueError, OSError) as exc:
@@ -425,8 +446,10 @@ class VIEW3D_PT_aurora_ai(Panel):
         if _pending is not None:
             proposal = layout.box()
             proposal.label(text="Proposed native edit")
-            for key, value in _pending[0].items():
-                proposal.label(text=key + ": " + str(value))
+            for step in _pending[0].get("parts", [_pending[0]]):
+                for key, value in step.items():
+                    for line in textwrap.wrap(key + " = " + str(value), width=32):
+                        proposal.label(text=line)
             proposal.operator("view3d.aurora_ai_apply", icon='CHECKMARK')
             proposal.operator("view3d.aurora_ai_discard")
         if _answer:
