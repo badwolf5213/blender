@@ -39,3 +39,7 @@ Materials / UV workflow: P. Principled material assignment and Smart UV projecti
 ## Phase 2 update · 2026-12-15
 
 Phase 2 Expansion 01: P. Module enable/disable controls, version/dependency display and per-module defaults implemented for existing modules. Configuration persists locally. No dynamic discovery, diagnostics, shared provider service or lazy loading yet.
+
+## Phase 2 update
+
+Project Version / Recovery Manager: P. Named manual snapshots, configurable timed snapshots and retention, permanently protected milestones, checksum verification, deletion guards, and guarded full-project restoration implemented. Timeline thumbnails, comparison, component-level restore, crash recovery and NAS backup remain outstanding.

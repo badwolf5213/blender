@@ -12,8 +12,9 @@ MODULES = {
     "modeling": {"label": "Modeling and OpenSim Studio", "version": "1.1.0", "dependencies": ()},
     "alice": {"label": "Alice Assistant", "version": "1.0.5", "dependencies": ()},
     "github": {"label": "GitHub Workspace", "version": "1.0.5", "dependencies": ()},
+    "recovery": {"label": "Project Version and Recovery", "version": "0.1.0", "dependencies": ()},
 }
-DEFAULTS = {"modeling": True, "alice": True, "github": True}
+DEFAULTS = {"modeling": True, "alice": True, "github": True, "recovery": True}
 
 
 def _path():

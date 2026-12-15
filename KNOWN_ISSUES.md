@@ -32,3 +32,7 @@ Material workflow currently creates one Principled material at a time and sets v
 ## Phase 2 update · 2026-12-15
 
 Module Manager currently governs visibility of Studio/Alice/GitHub panels. Existing Python modules and registered operators remain loaded. It is not a general plugin discovery system and does not yet provide diagnostics or lazy import.
+
+## Phase 2 update
+
+Recovery snapshots are full compressed .blend copies and may consume substantial disk space. Retention currently applies only to timed automatic snapshots. Manual versions are retained until deleted. Restore opens the whole project, not individual components. Snapshots are stored in local user configuration and are not encrypted or copied to NAS.

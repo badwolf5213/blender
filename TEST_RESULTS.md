@@ -34,3 +34,7 @@ Materials / UV milestone: Python syntax compilation passed for space_aurora_stud
 ## Phase 2 update · 2026-12-15
 
 Phase 2 Module Manager: Python syntax compilation completed for registry and integrated UI modules. No Blender runtime or interactive preference testing performed yet.
+
+## Phase 2 update
+
+Testing deferred per Nikki. No Blender runtime or UI tests have been run for Module Manager or Recovery Manager. Prior Python syntax-only checks predate Recovery Manager changes.

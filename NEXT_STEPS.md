@@ -53,3 +53,7 @@ Validate module preferences persistence, dependency behavior and panel visibilit
 14. Future Avatar and Clothing Studio
 
 The previous roadmap remains active. Packaging is held until Nikki explicitly authorizes it.
+
+## Phase 2 update
+
+Continue implementation before starting the consolidated test phase. Complete shared storage and recovery services, then implement local Asset Library indexing and review safe GitHub asset transfer requirements. After implementation is complete, run Blender runtime/UI tests for module toggles, snapshot integrity, timer behavior, retention and restore rollback.

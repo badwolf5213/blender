@@ -52,3 +52,7 @@ Expansion 01 started. Persistent Module Manager now controls the existing Modeli
 14. Future Avatar and Clothing Studio
 
 The previous roadmap remains active. Packaging is held until Nikki explicitly authorizes it.
+
+## Phase 2 update
+
+Phase 2 Expansion 02 implementation started: local project-version manager adds named manual checkpoints, timed auto snapshots, retention of automatic versions, protected milestones, SHA-256 verification, safe unprotected deletion and full-project restore after saving a protected recovery checkpoint. Restore is project-wide; selective component restoration remains future work.
