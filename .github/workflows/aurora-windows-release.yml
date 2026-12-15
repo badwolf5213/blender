@@ -33,8 +33,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
-          lfs: true
+          lfs: false
           persist-credentials: false
+        env:
+          GIT_LFS_SKIP_SMUDGE: "1"
+      - name: Restore source assets from canonical Blender LFS
+        run: |
+          git lfs install --local
+          git remote add blender-assets https://projects.blender.org/blender/blender.git
+          git -c lfs.url=https://projects.blender.org/blender/blender.git/info/lfs lfs fetch blender-assets HEAD
+          if ($LASTEXITCODE) {
+            Write-Warning "Canonical LFS fetch incomplete; checking the upstream GitHub mirror for remaining objects."
+            git remote add blender-mirror https://github.com/blender/blender.git
+            git -c lfs.url=https://github.com/blender/blender.git/info/lfs lfs fetch blender-mirror HEAD
+          }
+          git lfs fsck --objects HEAD
+          if ($LASTEXITCODE) { throw "Required source LFS objects are missing or corrupt" }
+          git lfs checkout
+          if ($LASTEXITCODE) { throw "Could not materialize verified source assets" }
       - name: Set runtime test paths
         run: |
           "AURORA_DAE_FIXTURES=$env:RUNNER_TEMP/aurora-build-dae" >> $env:GITHUB_ENV
