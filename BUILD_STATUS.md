@@ -20,3 +20,7 @@ Prior Studio release remains available, unchanged. Branding source e44870c; pack
 ## Development update · 2026-12-14
 
 Blender 4.3.2 headless module tests only. No builds, workflow edits or packaging. The hold remains in effect.
+
+## Development update · 2026-12-15
+
+Materials / UV source milestone added. Python syntax compilation passed. No installer or release build was started. Packaging hold remains active.

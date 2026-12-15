@@ -6,7 +6,7 @@ from pathlib import Path
 
 import bpy
 import bmesh
-from bpy.props import EnumProperty, FloatVectorProperty, FloatProperty, IntProperty
+from bpy.props import EnumProperty, FloatVectorProperty, FloatProperty, IntProperty, StringProperty
 from bpy.types import Operator, Panel
 from mathutils import Matrix
 
@@ -406,6 +406,108 @@ class VIEW3D_PT_aurora_studio_poly(_StudioPanel, Panel):
         _button(g, "mesh.separate", "Detach Selection", type='SELECTED')
 
 
+
+
+class OBJECT_OT_aurora_studio_material(Operator):
+    bl_idname = "object.aurora_studio_material"
+    bl_label = "Create and Assign Material"
+    bl_options = {'REGISTER', 'UNDO'}
+    name: StringProperty(name="Material Name", default="Aurora Material", maxlen=63)
+    color: FloatVectorProperty(name="Base Color", size=4, subtype='COLOR', min=0, max=1,
+                               default=(0.35, 0.55, 0.8, 1.0))
+    metallic: FloatProperty(name="Metallic", min=0, max=1, default=0)
+    roughness: FloatProperty(name="Roughness", min=0, max=1, default=0.5)
+
+    @classmethod
+    def poll(cls, context):
+        return context.object is not None and context.object.type == 'MESH' and context.mode == 'OBJECT'
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self, width=360)
+
+    def draw(self, context):
+        for prop in ("name", "color", "metallic", "roughness"):
+            self.layout.prop(self, prop)
+
+    def execute(self, context):
+        obj = context.object
+        mat = bpy.data.materials.new(self.name.strip() or "Aurora Material")
+        mat.diffuse_color = self.color
+        mat.use_nodes = True
+        shader = mat.node_tree.nodes.get("Principled BSDF")
+        if shader:
+            shader.inputs["Base Color"].default_value = self.color
+            shader.inputs["Metallic"].default_value = self.metallic
+            shader.inputs["Roughness"].default_value = self.roughness
+        if obj.data.materials:
+            slot = obj.active_material_index
+            if slot < len(obj.data.materials):
+                obj.data.materials[slot] = mat
+            else:
+                obj.data.materials.append(mat)
+                obj.active_material_index = len(obj.data.materials) - 1
+        else:
+            obj.data.materials.append(mat)
+        return {'FINISHED'}
+
+
+class MESH_OT_aurora_studio_uv_project(Operator):
+    bl_idname = "mesh.aurora_studio_uv_project"
+    bl_label = "Smart UV Project"
+    bl_description = "Create or replace UV coordinates for selected mesh faces"
+    bl_options = {'REGISTER', 'UNDO'}
+    margin: FloatProperty(name="Island Margin", min=0, max=0.5, default=0.02)
+
+    @classmethod
+    def poll(cls, context):
+        return context.object is not None and context.object.type == 'MESH' and context.mode in {'OBJECT', 'EDIT_MESH'}
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self, width=350)
+
+    def draw(self, context):
+        self.layout.prop(self, "margin")
+
+    def execute(self, context):
+        obj = context.object
+        if context.mode == 'OBJECT':
+            if obj.data.uv_layers.active is None:
+                obj.data.uv_layers.new(name="UVMap")
+            result = bpy.ops.object.mode_set(mode='EDIT')
+            if result != {'FINISHED'}:
+                return {'CANCELLED'}
+            bpy.ops.mesh.select_all(action='SELECT')
+            result = bpy.ops.uv.smart_project(island_margin=self.margin)
+            bpy.ops.object.mode_set(mode='OBJECT')
+        else:
+            result = bpy.ops.uv.smart_project(island_margin=self.margin)
+        if result != {'FINISHED'} or obj.data.uv_layers.active is None:
+            self.report({'ERROR'}, "UV projection failed. Existing UV maps were preserved where possible.")
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+
+class VIEW3D_PT_aurora_studio_material_uv(_StudioPanel, Panel):
+    bl_label = "Materials / UVs"
+
+    def draw(self, context):
+        layout = self.layout
+        obj = context.object
+        if not obj or obj.type != 'MESH':
+            layout.label(text="Select a mesh object.")
+            return
+        if context.mode == 'OBJECT':
+            layout.operator("object.aurora_studio_material", text="Create and Assign Material")
+        layout.operator("mesh.aurora_studio_uv_project", text="Smart UV Project")
+        if obj.data.uv_layers:
+            layout.label(text=f"UV maps: {len(obj.data.uv_layers)}")
+        else:
+            layout.label(text="No UV map")
+        if obj.material_slots:
+            for slot in obj.material_slots:
+                layout.label(text=slot.name or "Empty material slot")
+
 class VIEW3D_PT_aurora_studio_transform(_StudioPanel, Panel):
     bl_label = "Transform / Snap"
 
@@ -466,8 +568,10 @@ class VIEW3D_PT_aurora_studio_opensim(_StudioPanel, Panel):
 classes = (
     VIEW3D_OT_aurora_studio_profile, VIEW3D_OT_aurora_studio_workspace, MESH_OT_aurora_studio_primitive,
     OBJECT_OT_aurora_studio_modifier, MESH_OT_aurora_studio_selection,
+    OBJECT_OT_aurora_studio_material, MESH_OT_aurora_studio_uv_project,
     VIEW3D_PT_aurora_studio, VIEW3D_PT_aurora_studio_create,
     VIEW3D_PT_aurora_studio_modify, VIEW3D_PT_aurora_studio_poly,
+    VIEW3D_PT_aurora_studio_material_uv,
     VIEW3D_PT_aurora_studio_transform, VIEW3D_PT_aurora_studio_view,
     VIEW3D_PT_aurora_studio_opensim,
 )

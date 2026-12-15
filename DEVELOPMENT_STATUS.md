@@ -24,3 +24,7 @@ Nexus 1.0.1 published after successful direct Alice action regression and instal
 ## Development update · 2026-12-14
 
 Alice can propose an assembly of up to 32 independent boxes, cylinders and spheres. Apply checks the plan, saves a recovery copy, builds UV meshes and checks solids and sizes. Project standards and approved decisions are editable. GitHub Workspace supports branch listing and local name filtering.
+
+## Development update · 2026-12-15
+
+Native Studio Materials / UVs panel: create and assign Principled materials with editable base color, metallic and roughness. Smart UV Project supports selected faces in Edit Mode and complete meshes in Object Mode. Source syntax compilation passed; Blender interactive behavior remains unverified.

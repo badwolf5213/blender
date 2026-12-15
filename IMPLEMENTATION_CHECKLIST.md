@@ -31,3 +31,7 @@ GitHub read integration: P implementation; registration and live test pending. G
 ## Development update · 2026-12-14
 
 T (Linux headless) assembly creation and rollback, project memory opt-in and filtered GitHub listing isolation. P overall multi-step editing and repository management. Decisions are advisory. Object protection flags remain separate.
+
+## Development update · 2026-12-15
+
+Materials / UV workflow: P. Principled material assignment and Smart UV projection controls added. No automatic texture maps, UV density tools or image assignment.

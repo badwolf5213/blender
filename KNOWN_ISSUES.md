@@ -24,3 +24,7 @@ GitHub App registration requires account-owner UI; no bundled client ID. Read-on
 ## Development update · 2026-12-14
 
 Assemblies create independent axis-aligned solids. No join, overlap, gap or aesthetic checks. Generated primitive UVs need material review. Provider output limits may truncate larger proposals. Manual API key changes start a separate history. Legacy shared-key records remain on disk, excluded from automatic loading.
+
+## Development update · 2026-12-15
+
+Material workflow currently creates one Principled material at a time and sets viewport color plus base color, metallic and roughness. It does not generate image textures or normal maps. Smart UV Project replaces UV coordinates on selected faces; retain a saved project copy when preserving authored UV layouts matters. Interactive Blender validation is pending.

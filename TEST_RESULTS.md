@@ -26,3 +26,7 @@ Alice direct actions tests added; pending CI. Prior Nexus 1.0.0 release 49436893
 ## Development update · 2026-12-14
 
 Blender 4.3.2 Linux, factory startup with repository modules registered. aurora_alice_actions_test.py, aurora_github_test.py and aurora_alice_chatgpt_test.py passed. Real mesh, UV, recovery file contents, injected rollback, memory persistence and opt-in request checks passed. Stale selection rejection is expected. Simulated provider and branch responses. Windows DPAPI checks skipped on Linux. No live authorization, inference, interactive undo or Windows GUI verification. No workflow results returned for the hold commit or its three predecessors.
+
+## Development update · 2026-12-15
+
+Materials / UV milestone: Python syntax compilation passed for space_aurora_studio.py. Blender runtime registration, edit-mode UV projection and material rendering remain unverified.

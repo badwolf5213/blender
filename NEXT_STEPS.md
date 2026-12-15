@@ -25,3 +25,7 @@ Register/install GitHub App with device flow, verify actual account access, then
 ## Development update · 2026-12-14
 
 Verify the assembly review panel, undo and account switching on Windows. Exercise real Business authorization and inference with the intended workspace. Register the GitHub App before testing live private branches. Add revision comparisons and explicit branch switching, project memory transfer and mixed edit plans. Keep packaging on hold.
+
+## Development update · 2026-12-15
+
+Validate material assignment and UV projection in Blender UI, including edit-mode face selection, cancellation behavior and undo. Continue with reference images and component protection after runtime verification.
