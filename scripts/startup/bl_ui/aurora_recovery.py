@@ -309,6 +309,39 @@ def _object_items(self, context):
         return []
 
 
+def _compare_objects(identifier):
+    record=next(r for r in versions() if r["id"]==identifier)
+    path=_directory()/record["file"]
+    with bpy.data.libraries.load(str(path),link=False) as (source,target):
+        old=set(source.objects[:])
+    current={obj.name for obj in bpy.data.objects}
+    return sorted(current-old),sorted(old-current)
+
+
+class WM_OT_aurora_recovery_compare(Operator):
+    bl_idname="wm.aurora_recovery_compare"
+    bl_label="Compare Snapshot to Current Project"
+    version:EnumProperty(name="Snapshot",items=_items)
+    def invoke(self,context,event):return context.window_manager.invoke_props_dialog(self,width=520)
+    def draw(self,context):
+        layout=self.layout;layout.prop(self,"version")
+        try:
+            added,removed=_compare_objects(self.version)
+            layout.label(text=f"Current-only objects: {len(added)}")
+            for name in added[:8]:layout.label(text="+ "+name[:72])
+            layout.label(text=f"Snapshot-only objects: {len(removed)}")
+            for name in removed[:8]:layout.label(text="− "+name[:72])
+            layout.label(text="Names only. Geometry/material changes are not compared.")
+        except (RuntimeError,ValueError,OSError,StopIteration) as exc:
+            layout.label(text=str(exc)[:120],icon='ERROR')
+    def execute(self,context):
+        try:
+            added,removed=_compare_objects(self.version)
+            return {'FINISHED'}
+        except (RuntimeError,ValueError,OSError,StopIteration) as exc:
+            self.report({'ERROR'},str(exc));return {'CANCELLED'}
+
+
 class WM_OT_aurora_recovery_component(Operator):
     bl_idname="wm.aurora_recovery_component"
     bl_label="Append Object from Snapshot"
@@ -371,6 +404,8 @@ class VIEW3D_PT_aurora_recovery(Panel):
                 box.label(text=row["description"][:96])
             op = box.operator("wm.aurora_recovery_restore", text="Restore Project Version")
             op.version = row["id"]
+            op = box.operator("wm.aurora_recovery_compare", text="Compare Object List")
+            op.version = row["id"]
             op = box.operator("wm.aurora_recovery_component", text="Append Object from This Version")
             op.version = row["id"]
             op = box.operator("wm.aurora_recovery_protect", text="Unprotect" if row.get("protected") else "Protect Milestone")
@@ -380,7 +415,7 @@ class VIEW3D_PT_aurora_recovery(Panel):
                 op.version = row["id"]
 
 
-classes = (WM_OT_aurora_recovery_component, WM_OT_aurora_recovery_settings, WM_OT_aurora_recovery_snapshot, WM_OT_aurora_recovery_protect,
+classes = (WM_OT_aurora_recovery_compare, WM_OT_aurora_recovery_component, WM_OT_aurora_recovery_settings, WM_OT_aurora_recovery_snapshot, WM_OT_aurora_recovery_protect,
            WM_OT_aurora_recovery_delete, WM_OT_aurora_recovery_restore,
            VIEW3D_PT_aurora_recovery)
 

@@ -92,3 +92,7 @@ Git LFS object downloads are capped at 100 MiB and depend on installed GitHub Ap
 ## Architecture component progress
 
 Architecture generators create editable blockout components. Roofs, stairs and railings do not include detailed trim, joinery or navigation checks; inspect generated placement before production use.
+
+## Recovery comparison progress
+
+Snapshot comparison checks object names only and cannot detect changed geometry, transforms, materials, modifiers or texture content.

@@ -112,3 +112,7 @@ GitHub asset downloads now recognize standard Git LFS pointer files and request 
 ## Architecture component progress
 
 Architecture tools now add stair runs, pitched gable roof slopes and railing assemblies from dimensions alongside the wall/opening generator. Each component is created as editable scene objects with type metadata.
+
+## Recovery comparison progress
+
+Recovery Manager can compare the current scene object-name set to a selected verified snapshot and reports objects found only in either version. This is a read-only name comparison, not geometry or material diffing.

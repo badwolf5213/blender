@@ -88,3 +88,7 @@ Git LFS object fetch and integrity checks added to source. No tests or live GitH
 ## Architecture component progress
 
 Additional architecture generators added. No tests or builds started.
+
+## Recovery comparison progress
+
+Snapshot object-list comparison added. No tests or builds started.

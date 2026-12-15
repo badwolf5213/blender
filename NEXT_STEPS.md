@@ -113,3 +113,7 @@ Add progress and cancellation for large repository transfers and review the asse
 ## Architecture component progress
 
 Continue asset thumbnails and safe preview, recovery timeline, texture editor and OpenSim-compatible material package export/import.
+
+## Recovery comparison progress
+
+Continue deeper snapshot comparisons and complete the outstanding feature modules before the deferred test phase.

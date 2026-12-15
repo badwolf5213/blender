@@ -94,3 +94,7 @@ Git LFS pointer parsing, batch endpoint, URL allowlist and object integrity rema
 ## Architecture component progress
 
 Architecture generator mesh orientation, dimensions, intersections and OpenSim export remain untested.
+
+## Recovery comparison progress
+
+Snapshot comparison untested.

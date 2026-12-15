@@ -99,3 +99,7 @@ GitHub/Git LFS retrieval: P. Download exact authorized file, detect LFS pointer,
 ## Architecture component progress
 
 Architecture: P. Wall/opening segment, stairs, pitched gable roof and railing generator. Doors/windows with pivots, roof connections, modular libraries, collision meshes, measurement validation and detailed finish tooling remain outstanding.
+
+## Recovery comparison progress
+
+Recovery comparisons: P. Read-only object name inventory difference from a snapshot. Geometry/material/texture/UV/transform comparisons and side-by-side preview remain outstanding.
