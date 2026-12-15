@@ -6,7 +6,9 @@ from pathlib import Path
 import bpy
 from bl_ui import aurora_nexus_identity as brand
 
-assert brand.VERSION == "1.0.1"
+assert brand.VERSION == "1.0.2"
+from bl_ui import aurora_alice_credentials as creds
+assert creds._read(creds.TARGET + "/nonexistent-test") == ""
 assert os.environ.get("AURORA_NEXUS_LAUNCHER") == "1"
 user_root = Path(os.environ["BLENDER_USER_RESOURCES"]).resolve()
 config = Path(bpy.utils.user_resource('CONFIG', create=True)).resolve()

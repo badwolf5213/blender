@@ -67,17 +67,19 @@ try:
             assert payload["input"][0]["content"] == "test"
             return Response()
 
-    with patch.dict(os.environ, {"OPENAI_API_KEY": ""}):
+    with patch.dict(os.environ, {"OPENAI_API_KEY": ""}), patch.object(ai.credentials, "_read", return_value=""):
         try:
             ai._request([], "fixture-model")
         except RuntimeError as exc:
             assert "OPENAI_API_KEY" in str(exc)
         else:
             raise AssertionError("Missing API key accepted")
-    with patch.dict(os.environ, {"OPENAI_API_KEY": "fixture-not-a-real-key"}):
+    with patch.dict(os.environ, {"OPENAI_API_KEY": "fixture-not-a-real-key"}), patch.object(ai.credentials, "_read", return_value=""):
         with patch.object(ai.urllib.request, "build_opener", return_value=Opener()):
             assert ai._request([{"role": "user", "content": "test"}], "fixture-model") == "Fixture response"
-    print("PASS: mocked OpenAI response, payload, missing credential; no network or API charges")
+    with patch.dict(os.environ, {"OPENAI_API_KEY": "fallback"}), patch.object(ai.credentials, "_read", return_value="vault-fixture"):
+        assert ai.credentials.api_key() == "vault-fixture"
+    print("PASS: credential vault priority, mocked OpenAI response, payload, missing credential; no network or API charges")
 
     original_export = exporter._export
     fixture_dir = Path(os.environ["AURORA_DAE_FIXTURES"])

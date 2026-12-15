@@ -2,11 +2,14 @@
 """Native Nexus product and user-facing identity."""
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 import bpy
 from bpy.props import StringProperty, BoolProperty
 from bpy.types import Operator
 from . import aurora_nexus_identity as brand
+from . import aurora_alice_credentials as credentials
 
 
 def info():
@@ -84,6 +87,8 @@ class WM_OT_nexus_alice_settings(Operator):
         self.layout.prop(self, "display_name")
         self.layout.prop(self, "greetings")
         self.layout.label(text="Local only. Your name is not automatically sent to OpenAI.")
+        self.layout.label(text="API key configured" if credentials.api_key() else "No API key configured")
+        self.layout.operator("wm.nexus_alice_credentials", text="Configure / Remove API Key")
 
     def execute(self, _context):
         path = _profile_path()
@@ -99,4 +104,22 @@ class WM_OT_nexus_alice_settings(Operator):
         return {'FINISHED'}
 
 
-classes = (WM_OT_nexus_about, WM_OT_nexus_copy_info, WM_OT_nexus_alice_settings)
+class WM_OT_nexus_alice_credentials(Operator):
+    bl_idname = "wm.nexus_alice_credentials"
+    bl_label = "Configure Alice API Key"
+    bl_description = "Open the secure Windows credential dialog; no key is passed as a command argument"
+
+    def execute(self, _context):
+        launcher = Path(bpy.app.binary_path).parent / brand.EXECUTABLE
+        if sys.platform != "win32" or not launcher.is_file():
+            self.report({'ERROR'}, "Secure setup requires the Nexus Windows launcher.")
+            return {'CANCELLED'}
+        try:
+            subprocess.Popen([str(launcher), "--configure-alice"], cwd=str(launcher.parent))
+        except OSError:
+            self.report({'ERROR'}, "Could not open Alice credential settings.")
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+classes = (WM_OT_nexus_about, WM_OT_nexus_copy_info, WM_OT_nexus_alice_settings, WM_OT_nexus_alice_credentials)

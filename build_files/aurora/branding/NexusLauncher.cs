@@ -24,6 +24,8 @@ internal static class NexusLauncher {
     }
     [STAThread]
     static int Main(string[] args) {
+        if(args.Length==1 && args[0]=="--configure-alice") return AliceCredentials.Configure();
+        if(args.Length==1 && args[0]=="--test-alice-credentials") return AliceCredentials.SelfTest();
         string root = AppDomain.CurrentDomain.BaseDirectory;
         string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Aurora Systems", "Aurora Nexus", "5.3");
         Directory.CreateDirectory(config);

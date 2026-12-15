@@ -10,6 +10,7 @@ import urllib.request
 import bpy
 from . import space_aurora_nexus as nexus
 from . import aurora_alice_actions as actions
+from . import aurora_alice_credentials as credentials
 from bpy.props import BoolProperty, StringProperty
 from bpy.types import Operator, Panel
 
@@ -30,9 +31,9 @@ def _online_access():
 
 
 def _request(messages, model, edit_mode=False):
-    key = os.environ.get("OPENAI_API_KEY", "").strip()
+    key = credentials.api_key()
     if not key:
-        raise RuntimeError("Set OPENAI_API_KEY in the environment before launching the application.")
+        raise RuntimeError("Configure a key in Alice Settings (or set OPENAI_API_KEY).")
     payload = {
         "model": model,
         "instructions": (
@@ -244,10 +245,15 @@ class VIEW3D_PT_aurora_ai(Panel):
             layout.label(text="Welcome back, " + profile["display_name"])
         layout.label(text="Provider: OpenAI Responses API")
         layout.operator("wm.nexus_alice_settings")
-        if os.environ.get("OPENAI_API_KEY", "").strip():
+        if credentials.api_key():
             layout.label(text="API key configured")
         else:
-            layout.label(text="Set OPENAI_API_KEY before launch", icon='INFO')
+            layout.label(text="Connect Alice in Settings", icon='INFO')
+        if not _online_access():
+            layout.label(text="Online access is disabled.", icon='INFO')
+            system = _context.preferences.system
+            if hasattr(system, "use_online_access"):
+                layout.prop(system, "use_online_access", text="Allow Online Access")
         layout.operator("view3d.aurora_ai_ask")
         row = layout.row(align=True)
         row.operator("view3d.aurora_ai_copy")

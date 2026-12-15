@@ -16,3 +16,5 @@ Run 49436371903: Windows and Linux module smoke tests passed, including Nexus id
 Diagnostic run 49436710088 confirmed the launcher configuration path is isolated under AppData/Roaming/Aurora Systems/Aurora Nexus/5.3. The 5.3 preset loader requires ThemeStyle in addition to Theme; 5.4 requires only Theme. Added empty ThemeStyle to preserve default font style while satisfying the 5.3 parser; awaiting rerun.
 
 Alice direct actions tests added; pending CI. Prior Nexus 1.0.0 release 49436893251 successfully published after launcher, install and uninstall tests.
+
+1.0.1 smoke run 49438756696 and package run 49438756673 passed. 1.0.2 tests added for credential vault save/read/delete round trip and vault-over-environment precedence; no live API calls or actual interactive installer UI automation.

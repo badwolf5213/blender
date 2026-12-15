@@ -30,4 +30,5 @@ Source: "{#StagePath}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs 
 Name: "{group}\Aurora Nexus"; Filename: "{app}\AuroraNexus.exe"; WorkingDir: "{app}"
 Name: "{autodesktop}\Aurora Nexus"; Filename: "{app}\AuroraNexus.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 [Run]
+Filename: "{app}\AuroraNexus.exe"; Parameters: "--configure-alice"; StatusMsg: "Configure Alice (optional)..."; Flags: runasoriginaluser waituntilterminated skipifsilent
 Filename: "{app}\AuroraNexus.exe"; Description: "Launch Aurora Nexus"; Flags: nowait postinstall skipifsilent

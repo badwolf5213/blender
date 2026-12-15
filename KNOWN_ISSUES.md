@@ -14,3 +14,5 @@
 - First Nexus launcher-specific configuration/theme/BLEND compatibility test failed with no captured Python error; diagnostic capture added for subsequent run. Installer publication is blocked until this test and install/uninstall tests pass.
 
 Alice edit mode handles one bounded operation per prompt; requires explicit apply. No live account/project sync, reference image support, freeform mesh generation, asynchronous network or comprehensive indirect dependency tracking. API key remains required. Recovery copies consume local disk; no automatic deletion.
+
+1.0.2: credential entry is an installer-launched original-user dialog (not a password command-line option); silent installs skip it. Manual GUI setup and live account/API authentication still need verification. Vault entry persists across uninstall unless explicitly removed. An existing environment key remains a fallback; remove it separately if no longer wanted.
