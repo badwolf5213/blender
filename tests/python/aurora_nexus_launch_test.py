@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Check launched preview configuration, theme and blend file compatibility."""
+import os
+import tempfile
+from pathlib import Path
+import bpy
+from bl_ui import aurora_nexus_identity as brand
+
+assert brand.VERSION == "1.0.0"
+assert os.environ.get("AURORA_NEXUS_LAUNCHER") == "1"
+user_root = Path(os.environ["BLENDER_USER_RESOURCES"]).resolve()
+config = Path(bpy.utils.user_resource('CONFIG', create=True)).resolve()
+assert config.is_relative_to(user_root), (config, user_root)
+assert "Aurora Nexus" in str(user_root)
+art = Path(os.environ["BLENDER_CUSTOM_SPLASH"]).parent
+assert (art / "splash.png").is_file()
+assert (art / "AuroraNexus.ico").is_file()
+theme = art / "Aurora_Midnight.xml"
+assert theme.is_file()
+if bpy.ops.script.execute_preset.poll():
+    result = bpy.ops.script.execute_preset(filepath=str(theme), menu_idname="USERPREF_MT_interface_theme_presets")
+    assert result == {'FINISHED'}, result
+    c = bpy.context.preferences.themes[0].user_interface.wcol_regular.inner
+    assert abs(c[0] - 32/255) < 0.03, tuple(c)
+    print("PASS: Aurora Midnight theme loads")
+else:
+    raise AssertionError("Theme preset operator unavailable")
+with tempfile.TemporaryDirectory() as folder:
+    path = str(Path(folder) / "nexus-compatibility.blend")
+    bpy.ops.mesh.primitive_cube_add()
+    name = bpy.context.object.name
+    assert bpy.ops.wm.save_as_mainfile(filepath=path) == {'FINISHED'}
+    assert bpy.ops.wm.open_mainfile(filepath=path) == {'FINISHED'}
+    assert bpy.data.objects.get(name) is not None
+print("PASS: separate Nexus configuration, bundled artwork and .blend save/reopen")

@@ -1,0 +1,179 @@
+name: Aurora Nexus Windows preview
+on:
+  push:
+    branches: [aurora-studio-development]
+    paths: ['.github/workflows/aurora-nexus-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  artwork:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: build_files/aurora/branding
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Render original artwork
+        run: |
+          python -m pip install cairosvg==2.7.1 pillow==11.3.0
+          python build_files/aurora/branding/render-artwork.py build_files/aurora/branding nexus-art
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-artwork
+          path: nexus-art/*
+          if-no-files-found: error
+  preview:
+    needs: artwork
+    if: github.ref == 'refs/heads/aurora-studio-development'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      AURORA_TEST_ROOT: ${{ github.workspace }}
+      AURORA_TEST_BUNDLED: "1"
+      OPENAI_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/startup/bl_ui
+            scripts/presets/interface_theme
+            tests/python
+            build_files/aurora
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          name: nexus-artwork
+          path: nexus-art
+      - name: Download verified upstream Windows 5.3.0 runtime
+        shell: pwsh
+        run: |
+          $base = 'https://download.blender.org/release/Blender5.3'
+          $url = "$base/blender-5.3.0-windows-x64.zip"
+          curl.exe --fail --location --retry 3 --output "$env:RUNNER_TEMP/upstream.sha256" "$base/blender-5.3.0.sha256"
+          if ($LASTEXITCODE) { throw "Checksum download failed" }
+          $line = Get-Content "$env:RUNNER_TEMP/upstream.sha256" | Where-Object { $_ -match 'blender-5\.3\.0-windows-x64\.zip$' }
+          $expected = ($line -split '\s+')[0]
+          if ($expected -notmatch '^[0-9a-fA-F]{64}$') { throw "Invalid upstream checksum" }
+          $zip = Join-Path $env:RUNNER_TEMP 'upstream.zip'
+          curl.exe --fail --location --retry 3 --output "$zip" "$url"
+          if ($LASTEXITCODE) { throw "Runtime download failed" }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) { throw "Upstream SHA256 mismatch" }
+          $extract = Join-Path $env:RUNNER_TEMP 'upstream'
+          python -m zipfile -e "$zip" "$extract"
+          if ($LASTEXITCODE) { throw "Extraction failed" }
+          $bins = @(Get-ChildItem $extract -Recurse -File -Filter 'blender.exe')
+          if ($bins.Count -ne 1) { throw "Expected exactly one upstream executable" }
+          $stage = $bins[0].Directory.FullName
+          "AURORA_STAGE=$stage" >> $env:GITHUB_ENV
+          "AURORA_DAE_FIXTURES=$env:RUNNER_TEMP/preview-dae" >> $env:GITHUB_ENV
+      - name: Integrate branding and compile Windows launcher
+        shell: pwsh
+        run: |
+          $stage = $env:AURORA_STAGE
+          python build_files/aurora/bundle-runtime-preview.py "$env:GITHUB_WORKSPACE" "$stage"
+          if ($LASTEXITCODE) { throw "Native startup integration failed" }
+          Copy-Item nexus-art "$stage/nexus-art" -Recurse
+          Copy-Item scripts/presets/interface_theme/Aurora_Midnight.xml,build_files/aurora/branding/first-run.py "$stage/nexus-art"
+          $preset = Get-ChildItem "$stage/*/scripts/presets/interface_theme" -Directory | Select-Object -First 1
+          if (!$preset) { throw "Missing theme preset directory" }
+          Copy-Item scripts/presets/interface_theme/Aurora_Midnight.xml $preset.FullName
+          $version = python -c "import runpy; print(runpy.run_path('scripts/startup/bl_ui/aurora_nexus_identity.py')['VERSION'])"
+          if ($LASTEXITCODE -or $version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid product version" }
+          "NEXUS_VERSION=$version" >> $env:GITHUB_ENV
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          if (!(Test-Path $csc)) { throw "C# compiler missing" }
+          $launcher = Join-Path $env:RUNNER_TEMP 'NexusLauncher.cs'
+          (Get-Content build_files/aurora/branding/NexusLauncher.cs -Raw).Replace('1.0.0.0',"$version.0") | Set-Content -Encoding UTF8 $launcher
+          & $csc /nologo /target:winexe /platform:x64 "/win32icon:$stage/nexus-art/AuroraNexus.ico" "/out:$stage/AuroraNexus.exe" "$launcher"
+          if ($LASTEXITCODE) { throw "Launcher compilation failed" }
+          $metadata = (Get-Item "$stage/AuroraNexus.exe").VersionInfo
+          if ($metadata.ProductName -ne 'Aurora Nexus' -or $metadata.CompanyName -ne 'Aurora Systems') { throw "Product metadata differs" }
+      - name: Test bundled app through branded launcher
+        shell: pwsh
+        run: |
+          $exe = "$env:AURORA_STAGE/AuroraNexus.exe"
+          foreach ($test in @('aurora_native_smoke.py','aurora_nexus_launch_test.py')) {
+            $script = Join-Path $env:GITHUB_WORKSPACE "tests/python/$test"
+            $proc = Start-Process -FilePath $exe -ArgumentList @('--background','--factory-startup','--python-exit-code','1','--python',('"' + $script + '"')) -Wait -PassThru
+            if ($proc.ExitCode -ne 0) { throw "Launcher test failed: $test" }
+          }
+      - name: Package Nexus preview
+        shell: pwsh
+        run: |
+          $stage = $env:AURORA_STAGE
+          $out = Join-Path $env:GITHUB_WORKSPACE 'preview-dist'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $version = $env:NEXUS_VERSION
+          $source = Join-Path $stage 'aurora-modification-source'
+          New-Item -ItemType Directory -Force $source | Out-Null
+          Copy-Item build_files/aurora/branding "$source/branding" -Recurse
+          Copy-Item scripts/startup/bl_ui/*aurora*.py "$source"
+          Copy-Item scripts/presets/interface_theme/Aurora_Midnight.xml,build_files/aurora/bundle-runtime-preview.py,AURORA_NEXUS.md,DEVELOPMENT_STATUS.md,KNOWN_ISSUES.md,TEST_RESULTS.md "$source"
+          @"
+          Aurora Nexus $version — runtime preview
+          Official Blender 5.3.0 engine with native modified Python UI and AuroraNexus.exe launcher.
+          Not a full custom engine compilation. Internal engine filename and some native branding remain upstream.
+          Based on Blender technology. Developed independently by Aurora Systems.
+          Upstream corresponding source: https://github.com/blender/blender/tree/v5.3.0
+          Aurora corresponding modifications: https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_SHA
+          Unsigned experimental build; OpenSim live testing and AI live authentication not certified.
+          Launch AuroraNexus.exe, not internal blender.exe, for independent settings.
+          "@ | Set-Content -Encoding UTF8 "$stage/AURORA-BUILD.txt"
+          tar.exe -a -cf "$out/AuroraNexus-$version-Windows-x64-Portable.zip" -C "$stage" .
+          if ($LASTEXITCODE) { throw "Portable ZIP failed" }
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
+          if (!(Test-Path $iscc)) { choco install innosetup --yes --no-progress; if ($LASTEXITCODE) { throw "Inno Setup failed" } }
+          & $iscc "/DAppVersion=$version" "/DStagePath=$stage" "/DOutputPath=$out" build_files/aurora/branding/nexus-installer.iss
+          if ($LASTEXITCODE) { throw "Installer compilation failed" }
+      - name: Verify installed executable, tests and uninstall
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:GITHUB_WORKSPACE 'preview-dist'
+          $dest = Join-Path $env:RUNNER_TEMP 'nexus-install-test'
+          $setup = Join-Path $out "AuroraNexus-$env:NEXUS_VERSION-Windows-x64-Setup.exe"
+          if (!(Test-Path $setup)) { throw "Setup missing" }
+          $proc = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR="' + $dest + '"')) -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Installer failed" }
+          $exe = "$dest/AuroraNexus.exe"
+          foreach ($test in @('aurora_native_smoke.py','aurora_nexus_launch_test.py')) {
+            $script = Join-Path $env:GITHUB_WORKSPACE "tests/python/$test"
+            $proc = Start-Process -FilePath $exe -ArgumentList @('--background','--factory-startup','--python-exit-code','1','--python',('"' + $script + '"')) -Wait -PassThru
+            if ($proc.ExitCode -ne 0) { throw "Installed Nexus test failed: $test" }
+          }
+          $uninstall = Get-ChildItem $dest -Filter 'unins*.exe' | Select-Object -First 1
+          if (!$uninstall) { throw "Missing uninstaller" }
+          $proc = Start-Process -FilePath $uninstall.FullName -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru
+          if ($proc.ExitCode -ne 0 -or (Test-Path $exe)) { throw "Uninstall failed" }
+          Get-ChildItem "$out/*.exe","$out/*.zip" | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content -Encoding ascii "$out/SHA256SUMS.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-windows-preview
+          path: preview-dist/*
+          if-no-files-found: error
+          compression-level: 0
+  publish:
+    needs: preview
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nexus-windows-preview
+          path: dist
+      - name: Publish tested preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          version=$(ls AuroraNexus-*-Windows-x64-Setup.exe | sed 's/^AuroraNexus-//;s/-Windows-x64-Setup.exe$//')
+          tag="aurora-nexus-preview-$version-${GITHUB_SHA:0:12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Aurora Nexus $version Windows Runtime Preview" --notes "AI-Powered 3D Creation Studio by Aurora Systems. Official Blender 5.3.0 engine with bundled native Aurora modules and AuroraNexus.exe launcher. Not a compiled custom engine. Corresponding upstream source: https://github.com/blender/blender/tree/v5.3.0. Aurora source in this tagged revision. Unsigned experimental release. Live OpenSim and AI API not certified." ./*.exe ./*.zip SHA256SUMS.txt
