@@ -105,7 +105,10 @@ jobs:
           if ($LASTEXITCODE) { throw "OAuth validation dependency installation failed" }
           $launcher = Join-Path $env:RUNNER_TEMP 'NexusLauncher.cs'
           (Get-Content build_files/aurora/branding/NexusLauncher.cs -Raw).Replace('1.0.0.0',"$version.0") | Set-Content -Encoding UTF8 $launcher
-          & $csc /nologo /target:winexe /platform:x64 "/win32icon:$stage/nexus-art/AuroraNexus.ico" "/out:$stage/AuroraNexus.exe" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll "$launcher" "$env:GITHUB_WORKSPACE/build_files/aurora/branding/AliceCredentials.cs"
+          $credentialsSource = Join-Path $env:RUNNER_TEMP 'AliceCredentials.cs'
+          Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'build_files\aurora\branding\AliceCredentials.cs') -Destination $credentialsSource
+          if (!(Test-Path -LiteralPath $credentialsSource)) { throw "Credential source staging failed" }
+          & $csc /nologo /target:winexe /platform:x64 "/win32icon:$stage/nexus-art/AuroraNexus.ico" "/out:$stage/AuroraNexus.exe" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll "$launcher" "$credentialsSource"
           if ($LASTEXITCODE) { throw "Launcher compilation failed" }
           $credTest = Start-Process -FilePath "$stage/AuroraNexus.exe" -ArgumentList "--test-alice-credentials" -Wait -PassThru
           if ($credTest.ExitCode -ne 0) { throw "Windows credential vault round-trip failed" }
