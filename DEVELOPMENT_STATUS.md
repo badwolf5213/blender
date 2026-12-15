@@ -56,3 +56,7 @@ The previous roadmap remains active. Packaging is held until Nikki explicitly au
 ## Phase 2 update
 
 Phase 2 Expansion 02 implementation started: local project-version manager adds named manual checkpoints, timed auto snapshots, retention of automatic versions, protected milestones, SHA-256 verification, safe unprotected deletion and full-project restore after saving a protected recovery checkpoint. Restore is project-wide; selective component restoration remains future work.
+
+## Expansion 03 progress
+
+Phase 2 Expansion 03 implementation started. Asset Library stores configurable local/mounted roots, indexes supported extensions in a background worker, caches file metadata and hashes modest-size files for duplicate hints, searches cached names/types, reports offline roots and provides native import actions for supported Blender formats. Archive/script records are metadata only.

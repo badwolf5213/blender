@@ -11,6 +11,7 @@ from bpy.types import Operator, Panel
 from mathutils import Matrix
 from . import aurora_modules as modules
 from . import aurora_recovery as recovery
+from . import aurora_asset_library as asset_library
 
 PROFILES = (
     ('STANDARD', "Standard Blender", "Original Blender interface; hide Studio tool panels"),
@@ -568,7 +569,7 @@ class VIEW3D_PT_aurora_studio_opensim(_StudioPanel, Panel):
 
 
 classes = (
-    *modules.classes, *recovery.classes, VIEW3D_OT_aurora_studio_profile, VIEW3D_OT_aurora_studio_workspace, MESH_OT_aurora_studio_primitive,
+    *modules.classes, *recovery.classes, *asset_library.classes, VIEW3D_OT_aurora_studio_profile, VIEW3D_OT_aurora_studio_workspace, MESH_OT_aurora_studio_primitive,
     OBJECT_OT_aurora_studio_modifier, MESH_OT_aurora_studio_selection,
     OBJECT_OT_aurora_studio_material, MESH_OT_aurora_studio_uv_project,
     VIEW3D_PT_aurora_studio, VIEW3D_PT_aurora_studio_create,

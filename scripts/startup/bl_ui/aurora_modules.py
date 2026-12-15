@@ -13,8 +13,9 @@ MODULES = {
     "alice": {"label": "Alice Assistant", "version": "1.0.5", "dependencies": ()},
     "github": {"label": "GitHub Workspace", "version": "1.0.5", "dependencies": ()},
     "recovery": {"label": "Project Version and Recovery", "version": "0.1.0", "dependencies": ()},
+    "assets": {"label": "Integrated Asset Library", "version": "0.1.0", "dependencies": ()},
 }
-DEFAULTS = {"modeling": True, "alice": True, "github": True, "recovery": True}
+DEFAULTS = {"modeling": True, "alice": True, "github": True, "recovery": True, "assets": True}
 
 
 def _path():

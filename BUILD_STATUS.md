@@ -32,3 +32,7 @@ Phase 2 Module Manager source committed without launching any build or packaging
 ## Phase 2 update
 
 Recovery Manager source development committed. No build or packaging workflow started. Testing is intentionally deferred until the implementation work is complete.
+
+## Expansion 03 progress
+
+Asset Library and Recovery Manager source changes committed without running build workflows. Testing remains deferred until implementation milestones are added.

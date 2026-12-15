@@ -6,8 +6,12 @@
 | Alice Assistant | Existing; toggle integrated | Syntax only | None | Provider/service architecture; runtime verification |
 | GitHub Workspace | Existing; toggle integrated | Syntax only | Modeling module enabled | Runtime verification; asset transfer and Git LFS |
 | Project Recovery Manager | Partial implementation | Deferred | Blender file API, local config | Runtime verification, timeline comparison, component restore |
-| Asset Library | Not started | None | Storage/index service | Browser, indexing, previews |
+| Asset Library | Partial implementation | Deferred | Blender import operators, local files | Thumbnails, collections/tags, previews, Git/LFS |
 
 | Module Manager | Initial implementation | Deferred | Blender startup UI | Runtime checks, diagnostics, lazy loading |
 
 Last source update: Phase 2 recovery milestone.
+
+| Texture Studio | Not started | Deferred | Image editor and baking APIs | Nondestructive image tools and material maps |
+| LSL Script Studio | Not started | Deferred | Text editor and external compiler integration | Editing, syntax, diagnostics |
+| Architecture Tools | Not started | Deferred | Mesh generation and geometry nodes | Parametric buildings |

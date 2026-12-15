@@ -57,3 +57,7 @@ The previous roadmap remains active. Packaging is held until Nikki explicitly au
 ## Phase 2 update
 
 Continue implementation before starting the consolidated test phase. Complete shared storage and recovery services, then implement local Asset Library indexing and review safe GitHub asset transfer requirements. After implementation is complete, run Blender runtime/UI tests for module toggles, snapshot integrity, timer behavior, retention and restore rollback.
+
+## Expansion 03 progress
+
+Continue Asset Library implementation with persistent user metadata, thumbnail generation, safe previews and GitHub asset retrieval with LFS pointer detection. Then proceed to Rain local AI providers, Texture Studio, LSL Script Studio and Architectural Building Tools. Keep all testing deferred until the feature additions are complete.

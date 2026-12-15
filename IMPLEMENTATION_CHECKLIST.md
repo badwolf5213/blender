@@ -43,3 +43,7 @@ Phase 2 Expansion 01: P. Module enable/disable controls, version/dependency disp
 ## Phase 2 update
 
 Project Version / Recovery Manager: P. Named manual snapshots, configurable timed snapshots and retention, permanently protected milestones, checksum verification, deletion guards, and guarded full-project restoration implemented. Timeline thumbnails, comparison, component-level restore, crash recovery and NAS backup remain outstanding.
+
+## Expansion 03 progress
+
+Integrated Asset Library: P. Local/mounted root selection, background file index, metadata cache, search, offline reporting, duplicate hash hints and native import actions for common mesh/image formats. No thumbnails, favorites/tags, collections, previews, dependency graphs, Git LFS transfers or OAR/IAR extraction.
