@@ -9,3 +9,6 @@ Milestone 2: preflight tests added, pending CI. Workspace duplication and GUI co
 Milestone 2 run https://github.com/badwolf5213/blender/actions/runs/49433465683: both operating systems passed preflight scope, clean cube, intentional open boundary warning, missing UV/singular transform rejection, JSON report, object selection, scene vertex preservation, all milestone 1 and previous exporter regression tests. Linux validated six DAE fixtures. No GUI or in-world tests claimed.
 
 Nexus identity and local Alice preferences regression checks added; awaiting actual CI.
+
+### Aurora Nexus branding baseline
+Run 49436371903: Windows and Linux module smoke tests passed, including Nexus identity, Alice label and local profile persistence, prior model/preflight/export tests; Linux six DAE schema fixtures passed. Run 49436477098 also succeeded. Run 49436477245 artwork render and native Windows launcher compilation succeeded; launcher smoke test passed but launcher-specific configuration/theme/compatibility test returned nonzero. No installer was published. Diagnostic run 49436710088 was started with child-process log capture; do not mark this test as passed until logs confirm.

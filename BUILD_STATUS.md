@@ -7,3 +7,6 @@
 Studio milestone 2 CI succeeded on Windows/Linux. New Studio preview packaging uses verified upstream 5.3.0 runtime with native startup integration and tests installed application. Full source build from previous branch remains independent; no automatic full recompile on development branch.
 
 Prior Studio preview run 49433621459 succeeded; full native build 49429672283 was still compiling. Nexus packaging is a separate workflow and does not cancel the existing builds.
+
+### Nexus 1.0.0 preview
+Prior Studio release remains available, unchanged. Branding source e44870c; packaging 9e8193f; launcher diagnostic 1a600f8. Initial Nexus packaging run 49436477245 failed before installer generation; publish skipped. Retry with diagnostic logging: https://github.com/badwolf5213/blender/actions/runs/49436710088. Full earlier native compile 49429672283 remains independent. No Bforartists changes.

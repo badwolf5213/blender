@@ -10,3 +10,5 @@ Milestone 1 tests: Windows and Linux passed, run 49433161649. Milestone 2: read-
 Milestone 2 module tests passed Windows and Linux (49433465683): source inspection, issue focus and report export. Workspace duplication control remains GUI-unverified. New Studio preview workflow publishes only after bundled startup and installer smoke tests. Full native compile remains independently in progress at this review.
 
 Aurora Nexus rebranding milestone: centralized 1.0.0 product identity, Alice labels/settings, About dialog, original SVG assets, Aurora Midnight preset, separate launcher and installer source, native title and Windows resource metadata changes. Tests pending. Full engine branding, project memory, GUI validation and native build remain incomplete.
+
+Nexus branding baseline: original artwork renders and Windows/Linux module identity regression checks passed. Windows launcher compiled; complete launcher test failed, diagnostic rerun initiated. No Nexus installer verified or published at this checkpoint. Native engine title/resource changes await compilation. Master feature development remains active, not replaced by rebranding.

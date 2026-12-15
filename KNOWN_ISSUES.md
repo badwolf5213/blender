@@ -10,3 +10,5 @@
 - Preflight examines source geometry and flags unverified evaluated modifiers, LOD, physics and visual quality. Open boundaries and coincident vertices are warnings, not automatic corrections. Report is a snapshot; reinspect after edits. No destructive fixes.
 
 - Nexus preview executable is a branded launcher for modified upstream engine, not a compiled replacement engine. Native title/resource edits are not compiled yet. Original engine taskbar icon, upstream internal branding, startup interactivity, project memory and full theme verification pending.
+
+- First Nexus launcher-specific configuration/theme/BLEND compatibility test failed with no captured Python error; diagnostic capture added for subsequent run. Installer publication is blocked until this test and install/uninstall tests pass.

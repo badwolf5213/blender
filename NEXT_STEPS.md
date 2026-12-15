@@ -11,3 +11,5 @@ Preflight source implementation and a workspace duplication control are now incl
 Milestones 1 and 2 runtime tests passed. Next: interactive workspace verification and true toolbar/profile design; add UV/material and component protection workflows; add AI scene editing only through validated operations with checkpoints. Native package reference review confirmed content-addressed compressed geometry blocks, actual LLSD encode/readback and object XML helpers; avoid importing private project assets into public fork. Obtain standalone authorized serializer source and verify it before generalized packaging.
 
 Verify Nexus artwork rendering, branded installer, launcher isolation and installed smoke tests; continue functional master directive. Do not claim full rebrand until native engine tests pass.
+
+Nexus: inspect diagnostic run 49436710088 and correct the actual failure; validate installed launcher, theme, separate configuration and BLEND compatibility, then verify GUI splash, title, taskbar and icon on compiled engine. Continue the existing master development directive, especially controlled AI scene edits, component protection and project memory.
