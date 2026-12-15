@@ -93,6 +93,7 @@ _modules = [
     "space_view3d",
     "space_view3d_sidebar",
     "space_aurora_ai",
+    "space_aurora_studio",
     "io_aurora_opensim",
     "space_view3d_toolbar",
 

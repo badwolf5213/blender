@@ -1,0 +1,6 @@
+# Aurora OpenSim Studio development status
+Scope: Blender only, per latest owner instruction; Bforartists frozen. Baseline: 4f88a6bd9328c66a6df4cba8111c1bd6eba2ade1. Development branch aurora-studio-development. The existing 5.3 runtime preview is a verified published prerelease; full source build 49429672283 was compiling at baseline review. Neither is a production-certified OpenSim build.
+
+Milestone 1: native OpenSim Studio sidebar with persistent profile selector, nine parameterized mesh primitives, native shape and scene creation buttons, ten non-destructive modifier equivalents, Editable Poly selection and editing buttons, numeric transforms, snapping, viewport controls and existing AI/DAE access. Source implementation, runtime verification pending until CI results are recorded. Original UI and keymaps retained. The profile selector controls the Studio panels, not full saved workspace layouts. No changes to Rain or NLG repositories.
+
+Read IMPLEMENTATION_CHECKLIST.md for remaining scope. Private NLG references were consulted; no private asset or server credentials are copied into this public fork.

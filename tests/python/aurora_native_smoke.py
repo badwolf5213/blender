@@ -17,7 +17,7 @@ bundled = os.environ.get("AURORA_TEST_BUNDLED") == "1"
 if not bundled:
     bl_ui.__path__.insert(0, str(root / "scripts/startup/bl_ui"))
 modules = [importlib.import_module("bl_ui." + name) for name in
-           ("io_aurora_opensim", "space_aurora_ai")]
+           ("io_aurora_opensim", "space_aurora_ai", "space_aurora_studio")]
 if bundled:
     for module in modules:
         expected = root / "scripts/startup/bl_ui" / (module.__name__.split(".")[-1] + ".py")
@@ -32,7 +32,7 @@ else:
             bpy.utils.register_class(cls)
 
 try:
-    exporter, ai = modules
+    exporter, ai, studio = modules
     assert bpy.ops.wm.aurora_opensim_export.get_rna_type()
     assert bpy.ops.view3d.aurora_ai_ask.get_rna_type()
     modes = {item.identifier for item in bpy.ops.wm.aurora_opensim_export.get_rna_type().properties["mode"].enum_items}
@@ -83,7 +83,7 @@ try:
         return result
 
     exporter._export = recording_export
-    for test in ("aurora_opensim_export_test.py", "aurora_opensim_rig_test.py", "aurora_opensim_edge_test.py"):
+    for test in ("aurora_opensim_export_test.py", "aurora_opensim_rig_test.py", "aurora_opensim_edge_test.py", "aurora_studio_test.py"):
         runpy.run_path(str(root / "tests/python" / test), run_name="__main__")
         print("PASS:", test)
 

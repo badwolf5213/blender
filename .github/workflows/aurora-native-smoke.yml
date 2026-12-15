@@ -1,7 +1,7 @@
 name: Aurora native smoke tests
 on:
   push:
-    branches: [aurora-ai-native]
+    branches: [aurora-ai-native, aurora-studio-development]
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Python syntax checks
-        run: python -m py_compile scripts/startup/bl_ui/space_aurora_ai.py scripts/startup/bl_ui/io_aurora_opensim.py scripts/startup/bl_ui/aurora_opensim_skin.py tests/python/aurora_opensim_*test.py tests/python/aurora_native_smoke.py
+        run: python -m py_compile scripts/startup/bl_ui/space_aurora_ai.py scripts/startup/bl_ui/space_aurora_studio.py tests/python/aurora_studio_test.py scripts/startup/bl_ui/io_aurora_opensim.py scripts/startup/bl_ui/aurora_opensim_skin.py tests/python/aurora_opensim_*test.py tests/python/aurora_native_smoke.py
       - name: Download and verify portable Blender 5.3.0
         run: |
           set -euo pipefail

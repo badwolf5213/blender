@@ -1,0 +1,8 @@
+# Known issues
+- Studio profiles only control visibility of the native sidebar panels, not full workspace/editor layout or keyboard maps.
+- Border selects open boundary edges rather than providing a persistent Max border-selection mode. Element expands selected mesh islands rather than adding a new click-selection mode.
+- Modifier equivalents are not identical to Max; settings and destructive operations use native Blender Properties.
+- Tube dimensions and UVs tested by planned runtime suite; no in-world verification yet.
+- Native exporter lacks full texture, LOD/physics packaging and round-trip verification.
+- Existing AI assistant is read-only conversational and synchronous, requires separate API key. No automated scene changes yet.
+- No native package generation or Rain access implemented. Actual serializer/helper interface must be reviewed first.

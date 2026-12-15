@@ -9,19 +9,19 @@ candidates = list(stage.glob("*/scripts/startup/bl_ui/__init__.py"))
 assert len(candidates) == 1, candidates
 ui = candidates[0].parent
 source = root / "scripts/startup/bl_ui"
-for name in ("io_aurora_opensim.py", "aurora_opensim_skin.py", "space_aurora_ai.py"):
+for name in ("io_aurora_opensim.py", "aurora_opensim_skin.py", "space_aurora_ai.py", "space_aurora_studio.py"):
     shutil.copyfile(source / name, ui / name)
 init = ui / "__init__.py"
 text = init.read_text(encoding="utf-8")
 anchor = '    "space_view3d",'
 assert text.count(anchor) == 1 and '"space_aurora_ai"' not in text
-init.write_text(text.replace(anchor, anchor + '\n    "space_aurora_ai",\n    "io_aurora_opensim",'), encoding="utf-8")
+init.write_text(text.replace(anchor, anchor + '\n    "space_aurora_ai",\n    "io_aurora_opensim",\n    "space_aurora_studio",'), encoding="utf-8")
 topbar = ui / "space_topbar.py"
 text = topbar.read_text(encoding="utf-8")
 start = text.index("class TOPBAR_MT_file_export(Menu):")
 point = text.index("        self.layout.separator()", start)
 text = text[:point] + '        self.layout.operator("wm.aurora_opensim_export", text="OpenSim COLLADA (.dae)")\n\n' + text[point:]
 topbar.write_text(text, encoding="utf-8")
-for path in (init, topbar, *(ui / name for name in ("io_aurora_opensim.py", "aurora_opensim_skin.py", "space_aurora_ai.py"))):
+for path in (init, topbar, *(ui / name for name in ("io_aurora_opensim.py", "aurora_opensim_skin.py", "space_aurora_ai.py", "space_aurora_studio.py"))):
     compile(path.read_text(encoding="utf-8"), str(path), "exec")
 print("PASS: patched bundled startup and export menu")
