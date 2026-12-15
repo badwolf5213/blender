@@ -109,3 +109,7 @@ Continue recovery timeline/retention controls, Git LFS object transfer, visual l
 ## Git LFS progress
 
 Add progress and cancellation for large repository transfers and review the asset browser integration. Continue module expansion, then run a unified test cycle only after feature work is complete.
+
+## Architecture component progress
+
+Continue asset thumbnails and safe preview, recovery timeline, texture editor and OpenSim-compatible material package export/import.

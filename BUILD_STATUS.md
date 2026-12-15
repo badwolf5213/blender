@@ -84,3 +84,7 @@ Protected local endpoint token storage and model discovery source added. No test
 ## Git LFS progress
 
 Git LFS object fetch and integrity checks added to source. No tests or live GitHub operations were run.
+
+## Architecture component progress
+
+Additional architecture generators added. No tests or builds started.

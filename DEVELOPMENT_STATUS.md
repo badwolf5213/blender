@@ -108,3 +108,7 @@ Local provider settings now include an optional endpoint token stored in Windows
 ## Git LFS progress
 
 GitHub asset downloads now recognize standard Git LFS pointer files and request the actual object through the Git LFS batch API. Download URLs are HTTPS-host checked, transfer is capped at 100 MiB, and returned bytes must match pointer size and SHA-256 before cache write.
+
+## Architecture component progress
+
+Architecture tools now add stair runs, pitched gable roof slopes and railing assemblies from dimensions alongside the wall/opening generator. Each component is created as editable scene objects with type metadata.

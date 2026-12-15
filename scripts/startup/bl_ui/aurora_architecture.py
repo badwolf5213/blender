@@ -86,7 +86,59 @@ class VIEW3D_PT_aurora_architecture(Panel):
     def draw(self,context):
         self.layout.operator("mesh.aurora_arch_wall",text="Create Dimensioned Wall / Opening")
         self.layout.label(text="Creates a UV-mapped wall surface with a Solidify thickness modifier.")
+        for kind,label in (("STAIRS","Create Stairs"),("GABLE_ROOF","Create Gable Roof"),("RAILING","Create Railing")):
+            self.layout.operator("mesh.aurora_arch_component",text=label).kind=kind
         self.layout.label(text="Door/window framing and full building assemblies are still to come.")
 
 
-classes=(MESH_OT_aurora_arch_wall,VIEW3D_PT_aurora_architecture)
+classes=(MESH_OT_aurora_arch_wall,MESH_OT_aurora_arch_component,VIEW3D_PT_aurora_architecture)
+
+class MESH_OT_aurora_arch_component(Operator):
+    bl_idname="mesh.aurora_arch_component"
+    bl_label="Create Architectural Component"
+    bl_options={'REGISTER','UNDO'}
+    kind:EnumProperty(items=[("STAIRS","Stairs",""),("GABLE_ROOF","Pitched Gable Roof",""),("RAILING","Railing","")])
+    name:StringProperty(name="Name",maxlen=63)
+    width:FloatProperty(name="Width",default=3,min=.2,max=500,unit='LENGTH')
+    depth:FloatProperty(name="Depth / Run",default=2,min=.2,max=500,unit='LENGTH')
+    height:FloatProperty(name="Height / Rise",default=1,min=.1,max=200,unit='LENGTH')
+    thickness:FloatProperty(name="Thickness",default=.15,min=.02,max=10,unit='LENGTH')
+    count:bpy.props.IntProperty(name="Step / Post Count",default=6,min=2,max=64)
+    def invoke(self,context,event):
+        self.name={"STAIRS":"Architectural Stairs","GABLE_ROOF":"Gable Roof","RAILING":"Railing"}[self.kind]
+        return context.window_manager.invoke_props_dialog(self,width=420)
+    def draw(self,context):
+        l=self.layout;l.prop(self,"name");l.prop(self,"width");l.prop(self,"depth");l.prop(self,"height");l.prop(self,"thickness")
+        if self.kind in {"STAIRS","RAILING"}:l.prop(self,"count")
+    def execute(self,context):
+        origin=context.scene.cursor.location.copy();created=[]
+        def cube(label,loc,scale,rotation=(0,0,0)):
+            bpy.ops.mesh.primitive_cube_add(size=1,location=loc)
+            obj=context.object;obj.name=label;obj.dimensions=scale
+            bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+            obj.rotation_euler=rotation;created.append(obj);return obj
+        try:
+            if self.kind=="STAIRS":
+                rise=self.height/self.count;run=self.depth/self.count
+                for i in range(self.count):
+                    h=rise*(i+1);d=self.depth-run*i
+                    cube(f"{self.name} Step {i+1:02}",origin+Vector((0,-self.depth/2+d/2,h/2)),(self.width,d,h))
+            elif self.kind=="GABLE_ROOF":
+                half=self.width/2;halfdepth=self.depth/2;ridge=self.height
+                for side in (-1,1):
+                    a=Vector((side*half,0,0));b=Vector((0,0,ridge))
+                    delta=b-a;length=delta.length
+                    angle=side*__import__('math').atan2(ridge,half)
+                    cube(f"{self.name} Slope {side}",origin+Vector((side*half/2,0,ridge/2)),(length,self.depth,self.thickness),(0,angle,0))
+            else:
+                cube(self.name+" Top Rail",origin+Vector((0,0,self.height)),(self.width,self.thickness,self.thickness))
+                cube(self.name+" Bottom Rail",origin+Vector((0,0,self.height*.35)),(self.width,self.thickness,self.thickness))
+                for i in range(self.count):
+                    x=-self.width/2+self.width*i/(self.count-1)
+                    cube(f"{self.name} Baluster {i+1:02}",origin+Vector((x,0,self.height/2)),(self.thickness,self.thickness,self.height))
+            for obj in created:
+                obj["aurora_arch_type"]=self.kind.lower()
+        except Exception as exc:
+            for obj in created:bpy.data.objects.remove(obj,do_unlink=True)
+            self.report({'ERROR'},str(exc)[:200]);return {'CANCELLED'}
+        return {'FINISHED'}

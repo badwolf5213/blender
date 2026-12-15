@@ -95,3 +95,7 @@ Rain provider: P. Endpoint/model settings, Windows Credential Manager token stor
 ## Git LFS progress
 
 GitHub/Git LFS retrieval: P. Download exact authorized file, detect LFS pointer, fetch LFS object with batch API, validate transfer host, size and SHA-256, cache locally. Progress/cancel UI, review workflows, large assets over 100 MiB and push are outstanding.
+
+## Architecture component progress
+
+Architecture: P. Wall/opening segment, stairs, pitched gable roof and railing generator. Doors/windows with pivots, roof connections, modular libraries, collision meshes, measurement validation and detailed finish tooling remain outstanding.

@@ -90,3 +90,7 @@ Windows Credential Manager write/read/delete and model discovery are untested.
 ## Git LFS progress
 
 Git LFS pointer parsing, batch endpoint, URL allowlist and object integrity remain untested pending the consolidated phase.
+
+## Architecture component progress
+
+Architecture generator mesh orientation, dimensions, intersections and OpenSim export remain untested.

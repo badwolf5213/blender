@@ -88,3 +88,7 @@ Endpoint token storage uses Windows Credential Manager and is unavailable on oth
 ## Git LFS progress
 
 Git LFS object downloads are capped at 100 MiB and depend on installed GitHub App permissions. The asset download path uses in-memory transfer and needs Windows/live repository verification.
+
+## Architecture component progress
+
+Architecture generators create editable blockout components. Roofs, stairs and railings do not include detailed trim, joinery or navigation checks; inspect generated placement before production use.
