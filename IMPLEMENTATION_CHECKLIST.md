@@ -75,3 +75,7 @@ GitHub assets: P. Exact-path authenticated file download to local cache, 100 MiB
 ## Migration progress
 
 3ds Max Migration Assistant: P. Batch import wrappers for installed Blender interchange importers, recovery checkpoint, per-file JSON report and new-project save. Native .max parsing, unit/pivot/material conversion analysis, texture relinking and rigs validation remain outstanding.
+
+## Update Manager progress
+
+Update Manager: P. Public release discovery and version/notes display. Signed package verification, package download, install, rollback and preference migration remain outstanding.

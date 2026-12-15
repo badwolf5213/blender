@@ -89,3 +89,7 @@ Implement Git LFS batch transfers with signed-action host validation and integri
 ## Migration progress
 
 Continue Update Manager, deeper Asset Library/Texture Studio/architecture/recovery features, and secure Git LFS transfers. Preserve the test hold until implementation work is complete.
+
+## Update Manager progress
+
+Continue deeper recovery, asset library, texture, architecture, archive and Git LFS features. Implement signed-update verification only when a trusted signing identity and release artifacts exist.

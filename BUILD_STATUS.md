@@ -64,3 +64,7 @@ GitHub asset download source added. No live authorization or network transfer ha
 ## Migration progress
 
 Batch migration source added. No builds or packaging started.
+
+## Update Manager progress
+
+Update discovery source added. No packaging or release workflows started.

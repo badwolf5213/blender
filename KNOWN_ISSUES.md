@@ -68,3 +68,7 @@ GitHub downloads require a registered GitHub App and authorized installation. Cu
 ## Migration progress
 
 Migration uses format importers available in the running Blender build. Native .max files are unsupported. Imported unit scale/material/hierarchy fidelity is not automatically assessed. Failed imports remove newly created objects, but may leave non-object datablocks allocated.
+
+## Update Manager progress
+
+Release discovery relies on repository tag naming and currently labels channels using GitHub prerelease metadata. It does not verify package signatures or download/install builds.

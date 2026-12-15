@@ -88,3 +88,7 @@ GitHub asset retrieval now downloads one exact-path file from a repository autho
 ## Migration progress
 
 Expansion 11 initial implementation: batch interchange migration imports supported files from a chosen folder, makes a protected Recovery checkpoint first, reports per-file counts/failures, removes partial scene objects for failed imports, preserves source files, refuses existing destinations and saves to a new .blend.
+
+## Update Manager progress
+
+Expansion 12 initial implementation: read-only release discovery from the authorized Aurora Nexus repository, channel selection, version comparison and release notes. Download and installation remain disabled during feature development; cryptographic publisher verification and rollback are not implemented.

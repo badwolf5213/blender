@@ -70,3 +70,7 @@ Testing remains deferred. GitHub download behavior has not been exercised agains
 ## Migration progress
 
 Migration importer behavior remains untested pending the requested consolidated test phase.
+
+## Update Manager progress
+
+Update discovery is untested. No live release query was performed.

@@ -21,8 +21,9 @@ MODULES = {
     "architecture": {"label": "Architectural Building Tools", "version": "0.1.0", "dependencies": ()},
     "rain_ai": {"label": "Local AI Provider", "version": "0.1.0", "dependencies": ()},
     "migration": {"label": "3ds Max Migration Assistant", "version": "0.1.0", "dependencies": ()},
+    "updates": {"label": "Update Manager", "version": "0.1.0", "dependencies": ()},
 }
-DEFAULTS = {"modeling": True, "alice": True, "github": True, "recovery": True, "assets": True, "lsl": True, "texture": True, "performance": True, "archive": True, "architecture": True, "rain_ai": True, "migration": True}
+DEFAULTS = {"modeling": True, "alice": True, "github": True, "recovery": True, "assets": True, "lsl": True, "texture": True, "performance": True, "archive": True, "architecture": True, "rain_ai": True, "migration": True, "updates": True}
 
 
 def _path():
