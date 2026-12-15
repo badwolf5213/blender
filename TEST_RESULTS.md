@@ -74,3 +74,7 @@ Migration importer behavior remains untested pending the requested consolidated 
 ## Update Manager progress
 
 Update discovery is untested. No live release query was performed.
+
+## Recovery component progress
+
+Testing remains deferred. Component append and datablock dependencies are not runtime verified.

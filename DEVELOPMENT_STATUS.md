@@ -92,3 +92,7 @@ Expansion 11 initial implementation: batch interchange migration imports support
 ## Update Manager progress
 
 Expansion 12 initial implementation: read-only release discovery from the authorized Aurora Nexus repository, channel selection, version comparison and release notes. Download and installation remain disabled during feature development; cryptographic publisher verification and rollback are not implemented.
+
+## Recovery component progress
+
+Recovery Manager now supports append-only restoration of one object from a checksum-verified snapshot. The object is appended under a recovered name after creating a new protected checkpoint. The current scene is preserved; parent/constraint relationships and selective material/texture restoration are not reconstructed automatically.

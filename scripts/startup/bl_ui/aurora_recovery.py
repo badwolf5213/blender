@@ -298,6 +298,46 @@ class WM_OT_aurora_recovery_restore(Operator):
         return {'FINISHED'}
 
 
+def _object_items(self, context):
+    try:
+        record=next(r for r in versions() if r["id"]==self.version)
+        path=_directory()/record["file"]
+        with bpy.data.libraries.load(str(path),link=False) as (source,target):
+            names=source.objects[:]
+        return [(name,name,"Append as a separate object. Existing scene objects are preserved.") for name in names if name]
+    except (RuntimeError,OSError,ValueError,StopIteration):
+        return []
+
+
+class WM_OT_aurora_recovery_component(Operator):
+    bl_idname="wm.aurora_recovery_component"
+    bl_label="Append Object from Snapshot"
+    version:EnumProperty(name="Recovery version",items=_items)
+    object_name:EnumProperty(name="Object",items=_object_items)
+    def invoke(self,context,event):return context.window_manager.invoke_props_dialog(self,width=540)
+    def draw(self,context):
+        self.layout.prop(self,"version")
+        self.layout.prop(self,"object_name")
+        self.layout.label(text="The object is appended under a new name; current scene objects are not replaced.")
+    def execute(self,context):
+        try:
+            record=next(r for r in versions() if r["id"]==self.version)
+            source_path=_directory()/record["file"]
+            if _digest(source_path)!=record["sha256"]:raise RuntimeError("Snapshot checksum verification failed.")
+            snapshot("Before Component Restore", "Before appending object "+self.object_name, True)
+            with bpy.data.libraries.load(str(source_path),link=False) as (source,target):
+                if self.object_name not in source.objects:raise ValueError("Object is not in this snapshot.")
+                target.objects=[self.object_name]
+            restored=next((obj for obj in target.objects if obj),None)
+            if restored is None:raise RuntimeError("Blender did not append the selected object.")
+            context.collection.objects.link(restored)
+            restored.name=self.object_name+"_Recovered"
+        except (RuntimeError,ValueError,OSError,StopIteration) as exc:
+            self.report({'ERROR'},str(exc));return {'CANCELLED'}
+        self.report({'INFO'},"Object appended. Current objects were preserved; inspect linked dependencies and relationships.")
+        return {'FINISHED'}
+
+
 class VIEW3D_PT_aurora_recovery(Panel):
     @classmethod
     def poll(cls, context):
@@ -331,6 +371,8 @@ class VIEW3D_PT_aurora_recovery(Panel):
                 box.label(text=row["description"][:96])
             op = box.operator("wm.aurora_recovery_restore", text="Restore Project Version")
             op.version = row["id"]
+            op = box.operator("wm.aurora_recovery_component", text="Append Object from This Version")
+            op.version = row["id"]
             op = box.operator("wm.aurora_recovery_protect", text="Unprotect" if row.get("protected") else "Protect Milestone")
             op.version = row["id"]
             if not row.get("protected"):
@@ -338,7 +380,7 @@ class VIEW3D_PT_aurora_recovery(Panel):
                 op.version = row["id"]
 
 
-classes = (WM_OT_aurora_recovery_settings, WM_OT_aurora_recovery_snapshot, WM_OT_aurora_recovery_protect,
+classes = (WM_OT_aurora_recovery_component, WM_OT_aurora_recovery_settings, WM_OT_aurora_recovery_snapshot, WM_OT_aurora_recovery_protect,
            WM_OT_aurora_recovery_delete, WM_OT_aurora_recovery_restore,
            VIEW3D_PT_aurora_recovery)
 

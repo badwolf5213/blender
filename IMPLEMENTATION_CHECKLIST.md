@@ -79,3 +79,7 @@ GitHub assets: P. Exact-path authenticated file download to local cache, 100 MiB
 ## Update Manager progress
 
 Update Manager: P. Public release discovery and version/notes display. Signed package verification, package download, install, rollback and preference migration remain outstanding.
+
+## Recovery component progress
+
+Component recovery: P. Append a single object and its datablock dependencies from a verified snapshot while preserving the current scene. Full hierarchy relationship restoration, materials-only restore and before/after preview remain outstanding.

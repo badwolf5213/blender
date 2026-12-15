@@ -68,3 +68,7 @@ Batch migration source added. No builds or packaging started.
 ## Update Manager progress
 
 Update discovery source added. No packaging or release workflows started.
+
+## Recovery component progress
+
+Append-only recovery component source added. No tests/builds started.

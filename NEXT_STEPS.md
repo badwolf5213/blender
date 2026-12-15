@@ -93,3 +93,7 @@ Continue Update Manager, deeper Asset Library/Texture Studio/architecture/recove
 ## Update Manager progress
 
 Continue deeper recovery, asset library, texture, architecture, archive and Git LFS features. Implement signed-update verification only when a trusted signing identity and release artifacts exist.
+
+## Recovery component progress
+
+Continue implementing project timeline comparisons, grouped component restoration and the remaining planned feature modules; do not begin testing until the feature additions are complete.

@@ -72,3 +72,7 @@ Migration uses format importers available in the running Blender build. Native .
 ## Update Manager progress
 
 Release discovery relies on repository tag naming and currently labels channels using GitHub prerelease metadata. It does not verify package signatures or download/install builds.
+
+## Recovery component progress
+
+Component restore appends an object and Blender-resolved datablock dependencies. It does not restore parent hierarchies, constraints, collection structure, animations or related object sets. The appended recovered object must be reviewed before use.
