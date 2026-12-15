@@ -64,3 +64,7 @@ Local provider currently supports synchronous OpenAI-compatible chat-completion 
 ## GitHub asset progress
 
 GitHub downloads require a registered GitHub App and authorized installation. Current transfer limit is 100 MiB. LFS pointer detection is implemented, but object fetch is explicitly unsupported. Executable files are blocked by extension, not content scanning.
+
+## Migration progress
+
+Migration uses format importers available in the running Blender build. Native .max files are unsupported. Imported unit scale/material/hierarchy fidelity is not automatically assessed. Failed imports remove newly created objects, but may leave non-object datablocks allocated.

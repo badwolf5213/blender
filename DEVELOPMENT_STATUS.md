@@ -84,3 +84,7 @@ Expansion 05 initial implementation: Alice can use an explicitly selected OpenAI
 ## GitHub asset progress
 
 GitHub asset retrieval now downloads one exact-path file from a repository authorized through the installed App, caps transfer at 100 MiB, caches it by repo/ref/path, blocks executable extensions and detects Git LFS pointers instead of saving pointer text as the asset. LFS object transfer is still outstanding.
+
+## Migration progress
+
+Expansion 11 initial implementation: batch interchange migration imports supported files from a chosen folder, makes a protected Recovery checkpoint first, reports per-file counts/failures, removes partial scene objects for failed imports, preserves source files, refuses existing destinations and saves to a new .blend.

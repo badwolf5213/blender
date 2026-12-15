@@ -66,3 +66,7 @@ Testing is still deferred. Local endpoint connection, response compatibility and
 ## GitHub asset progress
 
 Testing remains deferred. GitHub download behavior has not been exercised against mock or live endpoints.
+
+## Migration progress
+
+Migration importer behavior remains untested pending the requested consolidated test phase.

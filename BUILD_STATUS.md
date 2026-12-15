@@ -60,3 +60,7 @@ Local AI endpoint source added. No service activation, server changes, builds or
 ## GitHub asset progress
 
 GitHub asset download source added. No live authorization or network transfer has been tested; no build or packaging workflow started.
+
+## Migration progress
+
+Batch migration source added. No builds or packaging started.

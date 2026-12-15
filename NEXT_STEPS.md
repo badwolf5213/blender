@@ -85,3 +85,7 @@ Implement GitHub asset retrieval with Git LFS pointer handling, then extend prov
 ## GitHub asset progress
 
 Implement Git LFS batch transfers with signed-action host validation and integrity verification. Add download progress/cancel and explicit asset selection in the repository browser. Continue with migration/update manager and remaining module depth.
+
+## Migration progress
+
+Continue Update Manager, deeper Asset Library/Texture Studio/architecture/recovery features, and secure Git LFS transfers. Preserve the test hold until implementation work is complete.

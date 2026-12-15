@@ -24,3 +24,5 @@ Last source update: Phase 2 recovery milestone.
 | OAR / IAR Archive Manager | Partial implementation | Deferred | Python tarfile | OpenSim object reconstruction and permissions |
 
 | Architectural Building Tools | Partial implementation | Deferred | Blender mesh and modifiers | Full modular building toolkit |
+
+| Migration Assistant | Partial implementation | Deferred | Installed Blender format importers | Native .max, conversion validation |

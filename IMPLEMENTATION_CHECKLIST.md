@@ -71,3 +71,7 @@ Rain/local AI provider: P. User-configurable OpenAI-compatible endpoint and mode
 ## GitHub asset progress
 
 GitHub assets: P. Exact-path authenticated file download to local cache, 100 MiB cap, executable blocklist and LFS pointer detection. LFS batch/object transfer, review of remote changes, asset browser discovery and push/commit workflow remain outstanding.
+
+## Migration progress
+
+3ds Max Migration Assistant: P. Batch import wrappers for installed Blender interchange importers, recovery checkpoint, per-file JSON report and new-project save. Native .max parsing, unit/pivot/material conversion analysis, texture relinking and rigs validation remain outstanding.
