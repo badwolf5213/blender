@@ -4,6 +4,7 @@
 import hashlib
 import json
 import os
+import tempfile
 import textwrap
 import threading
 import queue
@@ -240,6 +241,42 @@ class VIEW3D_OT_aurora_alice_memory(Operator):
         return {'FINISHED'}
 
 
+
+class VIEW3D_OT_aurora_memory_export(Operator):
+    bl_idname="view3d.aurora_memory_export";bl_label="Export Alice Project Context"
+    provider:EnumProperty(items=[("CHATGPT","ChatGPT",""),("LOCAL","Local AI",""),("API","Manual API","")])
+    filepath:StringProperty(subtype='FILE_PATH',default="aurora-project-context.json")
+    def invoke(self,context,event):context.window_manager.fileselect_add(self);return {'RUNNING_MODAL'}
+    def execute(self,context):
+        try:
+            data=memory.read(_root(),bpy.data.filepath,_account(self.provider))
+            payload={"format":"aurora-project-context-v1","notes":data["notes"],"standards":data.get("standards",""),"decisions":data.get("decisions","")}
+            path=bpy.path.abspath(self.filepath)
+            with open(path,"w",encoding="utf-8") as stream:json.dump(payload,stream,ensure_ascii=False,indent=2)
+        except (RuntimeError,ValueError,OSError) as exc:self.report({'ERROR'},str(exc));return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+class VIEW3D_OT_aurora_memory_import(Operator):
+    bl_idname="view3d.aurora_memory_import";bl_label="Import Alice Project Context"
+    provider:EnumProperty(items=[("CHATGPT","ChatGPT",""),("LOCAL","Local AI",""),("API","Manual API","")])
+    filepath:StringProperty(subtype='FILE_PATH')
+    def invoke(self,context,event):context.window_manager.fileselect_add(self);return {'RUNNING_MODAL'}
+    def execute(self,context):
+        try:
+            path=bpy.path.abspath(self.filepath)
+            if os.path.getsize(path)>1_000_000:raise ValueError("Context file exceeds 1 MB.")
+            with open(path,encoding="utf-8") as stream:data=json.load(stream)
+            if data.get("format")!="aurora-project-context-v1":raise ValueError("Unsupported Aurora context file.")
+            for key,limit in (("notes",12000),("standards",4000),("decisions",4000)):
+                if not isinstance(data.get(key,""),str) or len(data.get(key,""))>limit:raise ValueError("Context field is invalid or too long.")
+            account=_account(self.provider);saved=memory.read(_root(),bpy.data.filepath,account)
+            saved.update({k:data.get(k,"") for k in ("notes","standards","decisions")})
+            memory.write(_root(),bpy.data.filepath,account,saved)
+        except (RuntimeError,ValueError,OSError,TypeError) as exc:self.report({'ERROR'},str(exc));return {'CANCELLED'}
+        return {'FINISHED'}
+
+
 class VIEW3D_OT_aurora_ai_ask(Operator):
     bl_idname = "view3d.aurora_ai_ask"
     bl_label = "Ask Alice"
@@ -440,6 +477,9 @@ class VIEW3D_PT_aurora_ai(Panel):
         layout.operator("wm.url_open",text="Manage ChatGPT Usage").url="https://chatgpt.com/#settings/usage"
         layout.operator("view3d.aurora_alice_memory").provider="CHATGPT"
         layout.operator("view3d.aurora_alice_memory",text="Manual API Project Memory").provider="API"
+        row=layout.row(align=True)
+        row.operator("view3d.aurora_memory_export",text="Export Project Context").provider="CHATGPT"
+        row.operator("view3d.aurora_memory_import",text="Import Project Context").provider="CHATGPT"
         layout.operator("wm.nexus_alice_settings")
         if credentials.api_key():
             layout.label(text="API key configured")
@@ -477,6 +517,7 @@ classes = (
     VIEW3D_OT_aurora_chatgpt,
     VIEW3D_OT_aurora_chatgpt_select,
     VIEW3D_OT_aurora_alice_memory,
+    VIEW3D_OT_aurora_memory_export, VIEW3D_OT_aurora_memory_import,
     VIEW3D_OT_aurora_ai_ask,
     VIEW3D_OT_aurora_ai_apply,
     VIEW3D_OT_aurora_ai_discard,

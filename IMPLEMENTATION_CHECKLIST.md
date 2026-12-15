@@ -103,3 +103,7 @@ Architecture: P. Wall/opening segment, stairs, pitched gable roof and railing ge
 ## Recovery comparison progress
 
 Recovery comparisons: P. Read-only object name inventory difference from a snapshot. Geometry/material/texture/UV/transform comparisons and side-by-side preview remain outstanding.
+
+## Project context transfer progress
+
+Alice project memory transfer: P. Explicit export/import of versioned project context fields with size/type/length validation. History transfer and image/material libraries remain unsupported.

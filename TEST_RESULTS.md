@@ -98,3 +98,7 @@ Architecture generator mesh orientation, dimensions, intersections and OpenSim e
 ## Recovery comparison progress
 
 Snapshot comparison untested.
+
+## Project context transfer progress
+
+Context export/import remains untested pending the requested test phase.

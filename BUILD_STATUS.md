@@ -92,3 +92,7 @@ Additional architecture generators added. No tests or builds started.
 ## Recovery comparison progress
 
 Snapshot object-list comparison added. No tests or builds started.
+
+## Project context transfer progress
+
+Alice context transfer controls added; no test/build/package action.

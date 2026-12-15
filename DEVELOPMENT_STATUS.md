@@ -116,3 +116,7 @@ Architecture tools now add stair runs, pitched gable roof slopes and railing ass
 ## Recovery comparison progress
 
 Recovery Manager can compare the current scene object-name set to a selected verified snapshot and reports objects found only in either version. This is a read-only name comparison, not geometry or material diffing.
+
+## Project context transfer progress
+
+Alice project context can be explicitly exported and imported as a versioned JSON file containing notes, modeling standards and approved decisions. Import writes only to the currently selected project/provider scope. Conversation history and credentials are excluded.

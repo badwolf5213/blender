@@ -96,3 +96,7 @@ Architecture generators create editable blockout components. Roofs, stairs and r
 ## Recovery comparison progress
 
 Snapshot comparison checks object names only and cannot detect changed geometry, transforms, materials, modifiers or texture content.
+
+## Project context transfer progress
+
+Context import replaces notes, standards and decisions for the selected current project/provider scope. Export excludes conversation history, credentials and reference assets.
