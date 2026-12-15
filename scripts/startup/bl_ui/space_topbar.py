@@ -465,6 +465,8 @@ class TOPBAR_MT_file_export(Menu):
         row.operator("wm.collection_export_all")
         row.enabled = context.view_layer.has_export_collections
 
+        self.layout.operator("wm.aurora_opensim_export", text="OpenSim COLLADA (.dae)")
+
         self.layout.separator()
 
         if bpy.app.build_options.alembic:
