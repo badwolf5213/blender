@@ -4,3 +4,5 @@ Scope: Blender only, per latest owner instruction; Bforartists frozen. Baseline:
 Milestone 1: native OpenSim Studio sidebar with persistent profile selector, nine parameterized mesh primitives, native shape and scene creation buttons, ten non-destructive modifier equivalents, Editable Poly selection and editing buttons, numeric transforms, snapping, viewport controls and existing AI/DAE access. Source implementation, runtime verification pending until CI results are recorded. Original UI and keymaps retained. The profile selector controls the Studio panels, not full saved workspace layouts. No changes to Rain or NLG repositories.
 
 Read IMPLEMENTATION_CHECKLIST.md for remaining scope. Private NLG references were consulted; no private asset or server credentials are copied into this public fork.
+
+Milestone 1 tests: Windows and Linux passed, run 49433161649. Milestone 2: read-only preflight inspector, JSON reporting, issue-object focus, explicit workspace duplication. New module pending runtime CI. No live grid operations.

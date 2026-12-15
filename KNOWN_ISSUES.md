@@ -6,3 +6,5 @@
 - Native exporter lacks full texture, LOD/physics packaging and round-trip verification.
 - Existing AI assistant is read-only conversational and synchronous, requires separate API key. No automated scene changes yet.
 - No native package generation or Rain access implemented. Actual serializer/helper interface must be reviewed first.
+
+- Preflight examines source geometry and flags unverified evaluated modifiers, LOD, physics and visual quality. Open boundaries and coincident vertices are warnings, not automatic corrections. Report is a snapshot; reinspect after edits. No destructive fixes.

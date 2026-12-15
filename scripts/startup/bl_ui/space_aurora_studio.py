@@ -82,6 +82,37 @@ class VIEW3D_OT_aurora_studio_profile(Operator):
         return {'FINISHED'}
 
 
+class VIEW3D_OT_aurora_studio_workspace(Operator):
+    bl_idname = "view3d.aurora_studio_workspace"
+    bl_label = "Open OpenSim Studio Workspace"
+    bl_description = "Duplicate the current workspace once and open the Studio copy; original workspace remains intact"
+
+    @classmethod
+    def poll(cls, context):
+        return context.window is not None and context.workspace is not None
+
+    def execute(self, context):
+        target = bpy.data.workspaces.get("OpenSim Studio")
+        if target is None:
+            before = {workspace.as_pointer() for workspace in bpy.data.workspaces}
+            if not bpy.ops.workspace.duplicate.poll():
+                self.report({'WARNING'}, "Workspace duplication is unavailable in this context.")
+                return {'CANCELLED'}
+            result = bpy.ops.workspace.duplicate()
+            created = [workspace for workspace in bpy.data.workspaces if workspace.as_pointer() not in before]
+            if result != {'FINISHED'} or len(created) != 1:
+                self.report({'ERROR'}, "Could not identify the duplicated workspace.")
+                return {'CANCELLED'}
+            target = created[0]
+            target.name = "OpenSim Studio"
+            for screen in target.screens:
+                for area in screen.areas:
+                    if area.type == 'VIEW_3D':
+                        area.spaces.active.show_region_ui = True
+        context.window.workspace = target
+        return {'FINISHED'}
+
+
 class MESH_OT_aurora_studio_primitive(Operator):
     bl_idname = "mesh.aurora_studio_primitive"
     bl_label = "Create Primitive"
@@ -278,6 +309,8 @@ class VIEW3D_PT_aurora_studio(Panel):
             l.operator("view3d.aurora_studio_profile", text=label, depress=key == current).profile = key
         l.label(text="Native Blender tools remain available.")
         if current != 'STANDARD':
+            l.operator("view3d.aurora_studio_workspace", icon='WORKSPACE')
+        if current != 'STANDARD':
             l.label(text="Use the panels below for mouse-first modeling.")
 
 
@@ -402,6 +435,7 @@ class VIEW3D_PT_aurora_studio_view(_StudioPanel, Panel):
 
     def draw(self, context):
         l = self.layout
+        l.operator_context = 'INVOKE_REGION_WIN'
         g = l.grid_flow(columns=3, even_columns=True, align=True)
         for view in ('TOP','BOTTOM','FRONT','BACK','LEFT','RIGHT'):
             _button(g, "view3d.view_axis", view.title(), type=view)
@@ -430,7 +464,7 @@ class VIEW3D_PT_aurora_studio_opensim(_StudioPanel, Panel):
 
 
 classes = (
-    VIEW3D_OT_aurora_studio_profile, MESH_OT_aurora_studio_primitive,
+    VIEW3D_OT_aurora_studio_profile, VIEW3D_OT_aurora_studio_workspace, MESH_OT_aurora_studio_primitive,
     OBJECT_OT_aurora_studio_modifier, MESH_OT_aurora_studio_selection,
     VIEW3D_PT_aurora_studio, VIEW3D_PT_aurora_studio_create,
     VIEW3D_PT_aurora_studio_modify, VIEW3D_PT_aurora_studio_poly,
