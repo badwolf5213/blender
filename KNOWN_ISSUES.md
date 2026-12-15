@@ -60,3 +60,7 @@ Architecture tool currently generates single wall segments with rectangular open
 ## Local provider progress
 
 Local provider currently supports synchronous OpenAI-compatible chat-completion JSON only. Endpoint auth tokens are not configured through the UI. No model discovery, streaming, vision or provider capability detection. Rain has not been contacted or modified.
+
+## GitHub asset progress
+
+GitHub downloads require a registered GitHub App and authorized installation. Current transfer limit is 100 MiB. LFS pointer detection is implemented, but object fetch is explicitly unsupported. Executable files are blocked by extension, not content scanning.

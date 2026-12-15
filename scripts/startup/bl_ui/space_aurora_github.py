@@ -196,6 +196,34 @@ class VIEW3D_OT_aurora_github_copy_listing(Operator):
         context.window_manager.clipboard="\n".join(x["type"]+" "+x["path"] for x in rows)
         return {'FINISHED'}
 
+
+class VIEW3D_OT_aurora_github_fetch_asset(Operator):
+    bl_idname="view3d.aurora_github_fetch_asset"
+    bl_label="Download Selected Repository Asset"
+    bl_description="Download one authorized asset into the local cache and offer it to the Asset Library importer"
+    repo:StringProperty(name="Authorized repository",maxlen=200)
+    ref:StringProperty(name="Branch or commit",maxlen=255)
+    path:StringProperty(name="Exact repository file path",maxlen=1000)
+    def invoke(self,context,event):
+        info=_current_link()
+        if not info:
+            self.report({'ERROR'},"Link this project to an authorized GitHub repository first.")
+            return {'CANCELLED'}
+        self.repo=info["repo"];self.ref=info["ref"];self.path=""
+        return context.window_manager.invoke_props_dialog(self,width=560)
+    def draw(self,context):
+        self.layout.prop(self,"repo");self.layout.prop(self,"ref");self.layout.prop(self,"path")
+        self.layout.label(text="Exact path only. Max 100 MiB. LFS pointers are detected and rejected safely.")
+    def execute(self,context):
+        if not online():return {'CANCELLED'}
+        try:
+            target,digest,size=gh.download_asset(root(),self.repo,self.ref,self.path.strip())
+        except (RuntimeError,ValueError,OSError) as exc:
+            self.report({'ERROR'},str(exc));return {'CANCELLED'}
+        context.scene["aurora_last_github_asset"]=target
+        self.report({'INFO'},f"Downloaded {size} bytes · SHA-256 {digest[:16]}…")
+        return {'FINISHED'}
+
 class VIEW3D_PT_aurora_github(Panel):
     bl_space_type='VIEW_3D'
     bl_region_type='UI'
@@ -218,10 +246,11 @@ class VIEW3D_PT_aurora_github(Panel):
             for doc in info["docs"]:l.label(text=doc)
             l.operator("view3d.aurora_github_unlink")
             l.operator("view3d.aurora_github_browse")
+            l.operator("view3d.aurora_github_fetch_asset")
             if _visible(info):
                 l.operator("view3d.aurora_github_copy_listing")
                 for item in _listing[:30]:l.label(text=item["type"]+" "+item["path"])
                 if len(_listing)>30:l.label(text="Copy listing for all entries.")
         l.label(text="Read-only preview. No automatic uploads.")
 
-classes=(VIEW3D_OT_aurora_github_login,VIEW3D_OT_aurora_github_logout,VIEW3D_OT_aurora_github_link,VIEW3D_OT_aurora_github_unlink,VIEW3D_OT_aurora_github_browse,VIEW3D_OT_aurora_github_copy_listing,VIEW3D_PT_aurora_github)
+classes=(VIEW3D_OT_aurora_github_login,VIEW3D_OT_aurora_github_logout,VIEW3D_OT_aurora_github_link,VIEW3D_OT_aurora_github_unlink,VIEW3D_OT_aurora_github_browse,VIEW3D_OT_aurora_github_copy_listing,VIEW3D_OT_aurora_github_fetch_asset,VIEW3D_PT_aurora_github)

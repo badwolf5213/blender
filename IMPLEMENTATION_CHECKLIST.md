@@ -67,3 +67,7 @@ Architectural Building Tools: P. Dimensioned UV-mapped wall segment with door/wi
 ## Local provider progress
 
 Rain/local AI provider: P. User-configurable OpenAI-compatible endpoint and model, explicit per-request selection, private-network transport restriction and no automatic fallback. Secure local endpoint credentials, model capability discovery, streaming and Rain live verification remain pending.
+
+## GitHub asset progress
+
+GitHub assets: P. Exact-path authenticated file download to local cache, 100 MiB cap, executable blocklist and LFS pointer detection. LFS batch/object transfer, review of remote changes, asset browser discovery and push/commit workflow remain outstanding.

@@ -81,3 +81,7 @@ Continue Phase 2 implementation with Rain local provider configuration, GitHub/G
 ## Local provider progress
 
 Implement GitHub asset retrieval with Git LFS pointer handling, then extend provider credentials/model discovery, texture editing and map export/import interoperability.
+
+## GitHub asset progress
+
+Implement Git LFS batch transfers with signed-action host validation and integrity verification. Add download progress/cancel and explicit asset selection in the repository browser. Continue with migration/update manager and remaining module depth.

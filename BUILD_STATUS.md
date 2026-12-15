@@ -56,3 +56,7 @@ Architecture wall tool and classic texture map assignment added to source. No te
 ## Local provider progress
 
 Local AI endpoint source added. No service activation, server changes, builds or packaging occurred.
+
+## GitHub asset progress
+
+GitHub asset download source added. No live authorization or network transfer has been tested; no build or packaging workflow started.

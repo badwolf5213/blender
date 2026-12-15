@@ -80,3 +80,7 @@ Expansion 08 initial tool creates measured UV-mapped architectural wall segments
 ## Local provider progress
 
 Expansion 05 initial implementation: Alice can use an explicitly selected OpenAI-compatible local chat endpoint. Endpoint/model settings are user-local, HTTP is restricted to localhost/private IPs, redirects are disabled, and failure reports state that no provider fallback occurred. Rain host details are not hardcoded.
+
+## GitHub asset progress
+
+GitHub asset retrieval now downloads one exact-path file from a repository authorized through the installed App, caps transfer at 100 MiB, caches it by repo/ref/path, blocks executable extensions and detects Git LFS pointers instead of saving pointer text as the asset. LFS object transfer is still outstanding.

@@ -235,3 +235,47 @@ def context(root,blend):
         docs=[_read_doc(token,repo,sha,p) for p in info["docs"]]
         if sum(len(x["text"]) for x in docs)>60000:raise GitHubError("Combined selected documents exceed context limit.")
         return {"repository":repo,"commit":sha,"documents":docs}
+
+MAX_ASSET_BYTES = 100 * 1024 * 1024
+
+
+def _download_bytes(url, token, limit=MAX_ASSET_BYTES):
+    if not url.startswith(API + "/repos/"):
+        raise GitHubError("Unexpected GitHub download endpoint.")
+    request = urllib.request.Request(url, headers={"Accept":"application/vnd.github.raw", "Authorization":"Bearer "+token,
+                                                   "User-Agent":"Aurora-Nexus"})
+    try:
+        with urllib.request.build_opener(secure._NoRedirect()).open(request, timeout=45) as response:
+            if response.status != 200:raise GitHubError("GitHub asset download failed.")
+            declared = response.headers.get("Content-Length")
+            if declared and int(declared) > limit:raise GitHubError("Asset exceeds the 100 MiB download limit.")
+            data = response.read(limit+1)
+        if len(data)>limit:raise GitHubError("Asset exceeds the 100 MiB download limit.")
+        return data
+    except urllib.error.HTTPError as exc:
+        raise GitHubError("GitHub returned HTTP %d while downloading."%exc.code) from None
+    except (OSError,ValueError):
+        raise GitHubError("GitHub download failed.") from None
+
+
+def download_asset(root, repo, ref, path):
+    repo=_repo(repo);path=_path(path)
+    if not ref or len(ref)>255:raise GitHubError("Choose a branch or commit.")
+    with secure._locked(root):
+        record=_session(root);token=record["access_token"];_authorized(token,repo)
+        url=_url(repo,path,ref)
+        data=_download_bytes(url,token)
+    if data.startswith(b"version https://git-lfs.github.com/spec/v1"):
+        raise GitHubError("This file is a Git LFS pointer. The LFS object transfer is not available yet, so the pointer was not saved as an asset.")
+    if not data:raise GitHubError("GitHub returned an empty file.")
+    suffix=Path(path).suffix.lower()
+    if suffix in {".exe",".dll",".msi",".bat",".cmd",".ps1",".sh",".com"}:
+        raise GitHubError("Executable downloads are blocked in the Asset Library.")
+    cache=Path(root)/"aurora-github-assets"/hashlib.sha256((repo+"\0"+ref+"\0"+path).encode()).hexdigest()
+    cache.mkdir(parents=True,exist_ok=True)
+    target=cache/(Path(path).name)
+    temporary=target.with_name(target.name+"."+uuid.uuid4().hex+".part")
+    try:
+        temporary.write_bytes(data);os.replace(temporary,target)
+    finally:temporary.unlink(missing_ok=True)
+    return str(target),hashlib.sha256(data).hexdigest(),len(data)

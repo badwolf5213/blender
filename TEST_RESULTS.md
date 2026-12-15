@@ -62,3 +62,7 @@ Testing remains deferred by Nikki until roadmap feature additions are complete. 
 ## Local provider progress
 
 Testing is still deferred. Local endpoint connection, response compatibility and privacy isolation are not runtime verified.
+
+## GitHub asset progress
+
+Testing remains deferred. GitHub download behavior has not been exercised against mock or live endpoints.
