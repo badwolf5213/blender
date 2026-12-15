@@ -131,3 +131,7 @@ Asset Library Blender project import: P. Object selection, append/link choice an
 ## Asset thumbnail progress
 
 Asset Library thumbnails: P. Image-file previews available in the panel. Model turntable previews and persisted thumbnail cache remain outstanding.
+
+## Recent asset view progress
+
+Asset recency: P. Last-used timestamp and filter plus modified-time ordering implemented. Recently added record distinct from filesystem modification and cross-location sync remain outstanding.

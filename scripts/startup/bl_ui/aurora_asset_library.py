@@ -224,6 +224,7 @@ class WM_OT_aurora_asset_import(Operator):
         except (RuntimeError, OSError, ValueError) as exc:
             self.report({'ERROR'}, str(exc)[:240])
             return {'CANCELLED'}
+        data=_load();data.setdefault("metadata",{}).setdefault(str(path),{})["last_used"]=time.time();_save(data)
         return {'FINISHED'}
 
 
@@ -281,7 +282,9 @@ class VIEW3D_PT_aurora_asset_library(Panel):
         layout.prop(context.scene, '["aurora_asset_query"]', text="Search")
         query = str(context.scene.get("aurora_asset_query", "")).casefold()
         if "aurora_asset_favorites_only" not in context.scene:context.scene["aurora_asset_favorites_only"]=False
+        if "aurora_asset_recent_only" not in context.scene:context.scene["aurora_asset_recent_only"]=False
         layout.prop(context.scene,'["aurora_asset_favorites_only"]',text="Favorites only")
+        layout.prop(context.scene,'["aurora_asset_recent_only"]',text="Recently used only")
         row = layout.row(align=True)
         row.label(text=f"Cached assets: {len(assets)}")
         hashes = {}
@@ -292,7 +295,10 @@ class VIEW3D_PT_aurora_asset_library(Panel):
         if duplicates:
             layout.label(text=f"Possible duplicate files: {duplicates}", icon='DUPLICATE')
         favorites_only=bool(context.scene.get("aurora_asset_favorites_only",False))
-        matches = [item for item in assets if (query in item["name"].casefold() or query in item["type"].casefold() or any(query in tag.casefold() for tag in item.get("tags",[]))) and (not favorites_only or item.get("favorite"))]
+        recent_only=bool(context.scene.get("aurora_asset_recent_only",False))
+        metadata=data.get("metadata",{})
+        matches = [item for item in assets if (query in item["name"].casefold() or query in item["type"].casefold() or any(query in tag.casefold() for tag in item.get("tags",[]))) and (not favorites_only or item.get("favorite")) and (not recent_only or metadata.get(item["path"],{}).get("last_used"))]
+        matches.sort(key=lambda item:(metadata.get(item["path"],{}).get("last_used",0),item.get("modified",0)),reverse=True)
         for item in matches[:80]:
             box = layout.box()
             if item["type"]=="Image":

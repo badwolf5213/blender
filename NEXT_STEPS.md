@@ -145,3 +145,7 @@ Continue visual library previews, safe import behavior and remaining module feat
 ## Asset thumbnail progress
 
 Continue 3D asset previews, collections and repository transfer UI, plus remaining module features before testing.
+
+## Recent asset view progress
+
+Continue 3D model previews, dependency tracking and remaining roadmap modules before testing.

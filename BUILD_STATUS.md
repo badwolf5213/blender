@@ -120,3 +120,7 @@ Safe .blend object import added to Asset Library. No testing or builds started.
 ## Asset thumbnail progress
 
 Image thumbnail display added. No tests/builds started.
+
+## Recent asset view progress
+
+Asset recency controls added. No tests/builds started.

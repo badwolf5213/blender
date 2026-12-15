@@ -126,3 +126,7 @@ Asset append/link behavior remains untested.
 ## Asset thumbnail progress
 
 Thumbnail behavior is untested.
+
+## Recent asset view progress
+
+Asset metadata and recent-view behavior remain untested.

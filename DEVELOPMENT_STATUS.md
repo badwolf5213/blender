@@ -144,3 +144,7 @@ Asset Library .blend import now displays the available objects and appends or li
 ## Asset thumbnail progress
 
 Asset Library displays generated thumbnails for indexed image files in its browser and keeps source images unchanged. Non-image 3D preview rendering is still pending.
+
+## Recent asset view progress
+
+Asset Library records the last successful import time and offers a Recently Used filter; indexed files can also be reviewed in newest-modified order.
