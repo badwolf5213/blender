@@ -1,0 +1,121 @@
+name: Aurora fast Windows runtime preview
+on:
+  push:
+    branches: [aurora-ai-native]
+    paths: ['.github/workflows/aurora-runtime-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/aurora-ai-native'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      AURORA_TEST_ROOT: ${{ github.workspace }}
+      AURORA_TEST_BUNDLED: "1"
+      OPENAI_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/startup/bl_ui
+            tests/python
+            build_files/aurora
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download verified upstream Windows 5.3.0 runtime
+        shell: pwsh
+        run: |
+          $base = 'https://download.blender.org/release/Blender5.3'
+          $url = "$base/blender-5.3.0-windows-x64.zip"
+          curl.exe --fail --location --retry 3 --output "$env:RUNNER_TEMP/upstream.sha256" "$base/blender-5.3.0.sha256"
+          if ($LASTEXITCODE) { throw "Checksum download failed" }
+          $line = Get-Content "$env:RUNNER_TEMP/upstream.sha256" | Where-Object { $_ -match 'blender-5\.3\.0-windows-x64\.zip$' }
+          $expected = ($line -split '\s+')[0]
+          if ($expected -notmatch '^[0-9a-fA-F]{64}$') { throw "Invalid upstream checksum" }
+          $zip = Join-Path $env:RUNNER_TEMP 'upstream.zip'
+          curl.exe --fail --location --retry 3 --output "$zip" "$url"
+          if ($LASTEXITCODE) { throw "Runtime download failed" }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) { throw "Upstream SHA256 mismatch" }
+          $extract = Join-Path $env:RUNNER_TEMP 'upstream'
+          python -m zipfile -e "$zip" "$extract"
+          if ($LASTEXITCODE) { throw "Extraction failed" }
+          $bins = @(Get-ChildItem $extract -Recurse -File -Filter 'blender.exe')
+          if ($bins.Count -ne 1) { throw "Expected exactly one upstream executable" }
+          $stage = $bins[0].Directory.FullName
+          "AURORA_STAGE=$stage" >> $env:GITHUB_ENV
+          "AURORA_DAE_FIXTURES=$env:RUNNER_TEMP/preview-dae" >> $env:GITHUB_ENV
+      - name: Integrate and test bundled native code
+        shell: pwsh
+        run: |
+          python build_files/aurora/bundle-runtime-preview.py "$env:GITHUB_WORKSPACE" "$env:AURORA_STAGE"
+          if ($LASTEXITCODE) { throw "Native startup integration failed" }
+          & "$env:AURORA_STAGE/blender.exe" --background --factory-startup --python-exit-code 1 --python tests/python/aurora_native_smoke.py
+          if ($LASTEXITCODE) { throw "Integrated runtime smoke tests failed" }
+      - name: Package clearly labeled preview
+        shell: pwsh
+        run: |
+          $stage = $env:AURORA_STAGE
+          $out = Join-Path $env:GITHUB_WORKSPACE 'preview-dist'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $commit = $env:GITHUB_SHA.Substring(0,12)
+          @"
+          Aurora Blender 5.3.0 upstream-runtime preview
+          Uses the official 5.3.0 binary with modified built-in startup Python modules.
+          NOT compiled from the custom 5.4 source tree.
+          Upstream corresponding source: https://github.com/blender/blender/tree/v5.3.0
+          Aurora modifications and packaging source: https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_SHA
+          No add-on or Bridge required. Unsigned experimental build.
+          AI requires your own OpenAI API key. Live OpenSim upload not certified.
+          "@ | Set-Content -Encoding UTF8 "$stage/AURORA-BUILD.txt"
+          $source = Join-Path $stage 'aurora-modification-source'
+          New-Item -ItemType Directory -Force $source | Out-Null
+          Copy-Item scripts/startup/bl_ui/io_aurora_opensim.py,scripts/startup/bl_ui/aurora_opensim_skin.py,scripts/startup/bl_ui/space_aurora_ai.py,build_files/aurora/bundle-runtime-preview.py,build_files/aurora/windows-installer.iss $source
+          tar.exe -a -cf "$out/Aurora-blender-5.3-Runtime-Preview-Portable.zip" -C "$stage" .
+          if ($LASTEXITCODE) { throw "ZIP failed" }
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
+          if (!(Test-Path $iscc)) { choco install innosetup --yes --no-progress; if ($LASTEXITCODE) { throw "Inno Setup failed" } }
+          $iss = Join-Path $source 'windows-installer.iss'
+          (Get-Content $iss -Raw).Replace('Aurora Blender Preview','Aurora Blender Runtime Preview') | Set-Content -Encoding UTF8 $iss
+          & $iscc "/DAppVersion=5.3.0" "/DCommitId=runtime-$commit" "/DStagePath=$stage" "/DOutputPath=$out" "/FAurora-blender-5.3-Runtime-Preview-Setup" "$iss"
+          if ($LASTEXITCODE) { throw "Setup compiler failed" }
+      - name: Verify actual installer
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:GITHUB_WORKSPACE 'preview-dist'
+          $dest = Join-Path $env:RUNNER_TEMP 'preview-install-test'
+          $setup = Join-Path $out 'Aurora-blender-5.3-Runtime-Preview-Setup.exe'
+          if (!(Test-Path $setup)) { throw "Setup missing" }
+          $proc = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR="' + $dest + '"')) -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Installer failed" }
+          & "$dest/blender.exe" --background --factory-startup --python-exit-code 1 --python tests/python/aurora_native_smoke.py
+          if ($LASTEXITCODE) { throw "Installed runtime tests failed" }
+          Get-ChildItem "$out/*.exe","$out/*.zip" | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content -Encoding ascii "$out/SHA256SUMS.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora-runtime-preview
+          path: preview-dist/*
+          if-no-files-found: error
+          compression-level: 0
+  publish:
+    needs: preview
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: aurora-runtime-preview
+          path: dist
+      - name: Publish tested runtime preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          tag="aurora-runtime-preview-${GITHUB_SHA:0:12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Aurora Blender 5.3.0 Windows Runtime Preview" --notes "Official 5.3.0 executable with Aurora built-in Python changes; not a full custom source compilation. Upstream corresponding source: https://github.com/blender/blender/tree/v5.3.0. Aurora changes and build scripts are in the tagged revision. Unsigned experimental release; AI API and in-world OpenSim compatibility are not certified." ./*.exe ./*.zip SHA256SUMS.txt
