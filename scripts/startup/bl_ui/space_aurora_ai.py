@@ -25,6 +25,10 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def _online_access():
+    return getattr(bpy.app, "online_access", True)
+
+
 def _request(messages, model, edit_mode=False):
     key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not key:
@@ -133,7 +137,7 @@ class VIEW3D_OT_aurora_ai_ask(Operator):
     def execute(self, context):
         global _answer, _pending
         _pending = None
-        if not getattr(bpy.app, "online_access", True):
+        if not _online_access():
             self.report({'ERROR'}, "Online access is disabled in application preferences.")
             return {'CANCELLED'}
         prompt = self.prompt.strip()

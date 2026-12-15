@@ -12,7 +12,7 @@ bpy.ops.object.delete(use_global=False)
 create={"op":"create_box","name":"Alice fixture","dimensions":[2,3,4],"location":[1,2,3]}
 def propose(action, selection=False):
     answer=json.dumps({"message":"Proposed fixture edit","action":action})
-    with patch.object(ai,"_request",return_value=answer):
+    with patch.object(ai,"_request",return_value=answer), patch.object(ai,"_online_access",return_value=True):
         return bpy.ops.view3d.aurora_ai_ask(prompt="fixture",model="fixture",edit_mode=True,include_selection=selection)
 
 with tempfile.TemporaryDirectory() as folder:

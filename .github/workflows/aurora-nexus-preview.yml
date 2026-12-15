@@ -6,6 +6,7 @@ on:
       - '.github/workflows/aurora-nexus-preview.yml'
       - 'scripts/presets/interface_theme/Aurora_Midnight.xml'
       - 'scripts/startup/bl_ui/aurora_alice_actions.py'
+      - 'tests/python/aurora_alice_actions_test.py'
   workflow_dispatch:
 permissions:
   contents: read
