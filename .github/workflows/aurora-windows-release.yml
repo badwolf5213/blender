@@ -28,7 +28,6 @@ jobs:
     env:
       AURORA_TEST_ROOT: ${{ github.workspace }}
       AURORA_TEST_BUNDLED: "1"
-      AURORA_DAE_FIXTURES: ${{ runner.temp }}/aurora-build-dae
       OPENAI_API_KEY: ""
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +35,9 @@ jobs:
           fetch-depth: 1
           lfs: true
           persist-credentials: false
+      - name: Set runtime test paths
+        run: |
+          "AURORA_DAE_FIXTURES=$env:RUNNER_TEMP/aurora-build-dae" >> $env:GITHUB_ENV
       - name: Fetch pinned Windows build dependencies
         run: |
           git config --local submodule.lib/windows_x64.update checkout
