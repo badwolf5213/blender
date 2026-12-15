@@ -23,3 +23,6 @@ blender --background --factory-startup --python-exit-code 1 --python tests/pytho
 Use the corresponding Bforartists executable for that fork. Validate DAE against COLLADA 1.4.1 XSD. Test static material mapping, dimensions, multiple objects, negative scale and non-meter units against Blender 4.5 exports. Upload a known-good standard avatar garment, Bento rig, fitted garment and custom joint-offset fixture in a disposable OpenSim test region; compare bind pose, skin weights, deformation, material faces, and joint overrides with a known-good legacy DAE. Test all LOD/physics variants separately. Do not merge or distribute until these checks pass.
 
 Status: source prototype, not compiled, runtime-tested, schema-validated or verified in OpenSim.
+
+## CI and XML names
+The isolated smoke workflow loads the committed modules into portable upstream Blender, not a compiled fork. It checks generated DAE fixtures against the Khronos COLLADA 1.4.1 schema on Linux. Object/material names are converted to XML-safe names in export only; collisions among normalized object names are rejected. Source names remain unchanged.

@@ -3,6 +3,7 @@
 
 import math
 import os
+import re
 import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -44,8 +45,16 @@ def _source(mesh, identifier, values, names):
         _element(accessor, "param", name=name, type="float")
 
 
+def _dae_name(name):
+    """Convert Blender labels to COLLADA NCNames without modifying source data."""
+    safe = re.sub(r"[^A-Za-z0-9_.-]", "_", name)
+    if not safe or not re.match(r"[A-Za-z_]", safe[0]):
+        safe = "_" + safe
+    return safe
+
+
 def _material(library_effects, library_materials, identifier, material):
-    name = material.name if material else "Default"
+    name = _dae_name(material.name) if material else "Default"
     effect = _element(library_effects, "effect", id=identifier + "-effect")
     profile = _element(effect, "profile_COMMON")
     technique = _element(profile, "technique", sid="common")
@@ -62,11 +71,15 @@ def _material(library_effects, library_materials, identifier, material):
 def _export(context, filepath, selected_only, apply_modifiers, mode="STATIC",
             trim_weights=False, forward="KEEP", report=None):
     objects = context.selected_objects if selected_only else context.view_layer.objects
-    objects = [obj for obj in objects if obj.type == 'MESH' and obj.visible_get()]
+    objects = sorted((obj for obj in objects if obj.type == 'MESH' and obj.visible_get()), key=lambda obj: obj.name)
+    export_names = [_dae_name(obj.name) for obj in objects]
+    if len(export_names) != len(set(export_names)):
+        raise ValueError("Object names collide after COLLADA name normalization; rename the objects before export.")
     if not objects:
         raise ValueError("No visible mesh objects to export.")
     if context.mode != 'OBJECT':
         raise ValueError("Switch to Object Mode before exporting.")
+    context.view_layer.update()
     depsgraph = context.evaluated_depsgraph_get()
     unit = context.scene.unit_settings
     scale = unit.scale_length if unit.system != 'NONE' else 1.0
@@ -169,7 +182,7 @@ def _export(context, filepath, selected_only, apply_modifiers, mode="STATIC",
                     entries.extend((mesh.loops[index].vertex_index, index, index))
             if len(groups) > 8:
                 raise ValueError("More than eight used material faces: " + original.name)
-            geom = _element(geometries, "geometry", id=prefix, name=original.name)
+            geom = _element(geometries, "geometry", id=prefix, name=_dae_name(original.name))
             data = _element(geom, "mesh")
             _source(data, prefix + "-positions", positions, ("X", "Y", "Z"))
             _source(data, prefix + "-normals", normals, ("X", "Y", "Z"))
@@ -185,7 +198,7 @@ def _export(context, filepath, selected_only, apply_modifiers, mode="STATIC",
                 _element(triangles, "input", semantic="NORMAL", source="#" + prefix + "-normals", offset=1)
                 _element(triangles, "input", semantic="TEXCOORD", source="#" + prefix + "-uv", offset=2, set=0)
                 _element(triangles, "p", " ".join(map(str, indices)))
-            node = _element(visual_scene, "node", id=prefix + "-node", name=original.name, type="NODE")
+            node = _element(visual_scene, "node", id=prefix + "-node", name=_dae_name(original.name), type="NODE")
             if rigged:
                 url = rig._skin(_element, _numbers, _source, controllers, prefix, bind_shape,
                                 joint_names, vertex_weights, joint_world)

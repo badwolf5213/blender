@@ -4,6 +4,7 @@ import importlib
 import os
 import runpy
 import sys
+import shutil
 from pathlib import Path
 from unittest.mock import patch
 import json
@@ -58,7 +59,20 @@ try:
             assert ai._request([{"role": "user", "content": "test"}], "fixture-model") == "Fixture response"
     print("PASS: mocked OpenAI response, payload, missing credential; no network or API charges")
 
-    for test in ("aurora_opensim_export_test.py", "aurora_opensim_rig_test.py"):
+    original_export = exporter._export
+    fixture_dir = Path(os.environ["AURORA_DAE_FIXTURES"])
+    fixture_dir.mkdir(parents=True, exist_ok=True)
+    fixture_count = 0
+
+    def recording_export(context, filepath, *args, **kwargs):
+        global fixture_count
+        result = original_export(context, filepath, *args, **kwargs)
+        fixture_count += 1
+        shutil.copyfile(filepath, fixture_dir / ("%03d-%s" % (fixture_count, Path(filepath).name)))
+        return result
+
+    exporter._export = recording_export
+    for test in ("aurora_opensim_export_test.py", "aurora_opensim_rig_test.py", "aurora_opensim_edge_test.py"):
         runpy.run_path(str(root / "tests/python" / test), run_name="__main__")
         print("PASS:", test)
 
