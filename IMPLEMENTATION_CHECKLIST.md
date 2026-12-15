@@ -55,3 +55,7 @@ Texture Studio: P. Native bake target creation and AO/diffuse/normal/emission ba
 ## Expansion 10 progress
 
 Performance Analyzer: P. Source scene geometry/material counts, file image availability and dimensions, duplicate path hints and estimated uncompressed RGBA memory. No LOD/physics analysis, GPU measurement or simulator estimates.
+
+## Expansion 09 progress
+
+OAR/IAR Archive Manager: P. TAR archive inspection and bounded safe extraction implemented. OAR/IAR object reconstruction, dependency/permission preservation and round-trip import remain unimplemented.

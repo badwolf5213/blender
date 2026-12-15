@@ -68,3 +68,7 @@ Expansion 06 initial tools: Texture Studio can create and assign UV bake images,
 ## Expansion 10 progress
 
 Expansion 10 initial implementation: Performance Analyzer reports actual source mesh object, unique mesh, vertex, polygon, triangle and material counts; file image dimensions; unloaded images; duplicate paths; and a labeled 4-byte-per-pixel decoded image estimate. It does not estimate land impact or viewer draw calls.
+
+## Expansion 09 progress
+
+Expansion 09 initial implementation: inspect OAR/IAR TAR archives, reject unsafe paths, links and special files, enforce entry and expanded-size bounds, and safely extract validated regular files/directories. No scripts are executed.

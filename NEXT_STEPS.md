@@ -69,3 +69,7 @@ Continue implementation with architectural building tools and performance analys
 ## Expansion 10 progress
 
 Continue with parametric architectural tools, safe archive inspection and interchange migration. Complete missing Asset Library and Texture Studio workflows before starting the consolidated test phase.
+
+## Expansion 09 progress
+
+Continue with architectural tools, migration assistant, Rain provider setup and remaining Asset Library/Texture Studio capabilities. After all roadmap implementation, run archive path traversal and expansion-limit regression tests.

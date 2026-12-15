@@ -50,3 +50,7 @@ Per Nikki, no testing has started for current Phase 2 modules. Blender API compa
 ## Expansion 10 progress
 
 No tests run for Phase 2 modules. Performance calculations are unverified in Blender runtime.
+
+## Expansion 09 progress
+
+Testing remains deferred until roadmap implementation is complete. Archive handling has not been runtime tested.

@@ -20,3 +20,5 @@ Last source update: Phase 2 recovery milestone.
 | LSL Script Studio | Partial implementation | Deferred | Blender text datablocks | Syntax service, compiler, grid validation |
 
 | Performance Analyzer | Partial implementation | Deferred | Blender scene data | Evaluated geometry, texture content duplicates, LOD/physics |
+
+| OAR / IAR Archive Manager | Partial implementation | Deferred | Python tarfile | OpenSim object reconstruction and permissions |

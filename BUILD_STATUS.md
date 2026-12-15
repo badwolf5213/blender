@@ -44,3 +44,7 @@ LSL Script Studio and Texture Studio source modules added. No builds or packagin
 ## Expansion 10 progress
 
 Performance Analyzer source module added; no build or packaging workflow started. Testing remains deferred.
+
+## Expansion 09 progress
+
+Safe OAR/IAR archive inspection source added. No build or packaging workflow started.

@@ -48,3 +48,7 @@ LSL diagnostics are lexical hints and do not compile LSL/OSSL or certify grid co
 ## Expansion 10 progress
 
 Performance Analyzer currently counts source mesh data and uses polygon fan triangulation as a triangle estimate. It does not include evaluated modifiers, GPU compression, render batches, LOD, physics or simulator load. Duplicate image detection compares normalized path strings, not image content.
+
+## Expansion 09 progress
+
+Archive support only inspects and extracts TAR-form OAR/IAR files. It does not reconstruct region objects, preserve permissions, resolve assets or deploy to a simulator. Extraction uses 20 GiB and 500,000 entry limits.
