@@ -45,7 +45,7 @@ jobs:
           curl --fail --location --retry 3 --output blender-5.3.0.sha256 "$base/blender-5.3.0.sha256"
           curl --fail --location --retry 3 --output "$file" "$base/$file"
           grep "$file$" blender-5.3.0.sha256 | sha256sum --check -
-          if [[ "$file" == *.zip ]]; then unzip -q "$file"; else tar -xf "$file"; fi
+          if [[ "$file" == *.zip ]]; then python -m zipfile -e "$file" .; else tar -xf "$file"; fi
       - name: Run isolated Blender smoke tests
         env:
           AURORA_TEST_ROOT: ${{ github.workspace }}
