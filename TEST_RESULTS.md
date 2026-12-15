@@ -58,3 +58,7 @@ Testing remains deferred until roadmap implementation is complete. Archive handl
 ## Phase 2 implementation progress
 
 Testing remains deferred by Nikki until roadmap feature additions are complete. New architecture and texture map behavior is unverified.
+
+## Local provider progress
+
+Testing is still deferred. Local endpoint connection, response compatibility and privacy isolation are not runtime verified.

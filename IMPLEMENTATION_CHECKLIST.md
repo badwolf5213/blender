@@ -63,3 +63,7 @@ OAR/IAR Archive Manager: P. TAR archive inspection and bounded safe extraction i
 ## Phase 2 implementation progress
 
 Architectural Building Tools: P. Dimensioned UV-mapped wall segment with door/window opening and thickness. Roofs, stairs, doors, windows, railings, modular assemblies and collision geometry are outstanding. Classic texture maps: P. Diffuse, bump, tangent normal and specular assignment in shader nodes. OpenSim viewer material packaging and import round-trip remain outstanding.
+
+## Local provider progress
+
+Rain/local AI provider: P. User-configurable OpenAI-compatible endpoint and model, explicit per-request selection, private-network transport restriction and no automatic fallback. Secure local endpoint credentials, model capability discovery, streaming and Rain live verification remain pending.

@@ -77,3 +77,7 @@ Continue with architectural tools, migration assistant, Rain provider setup and 
 ## Phase 2 implementation progress
 
 Continue Phase 2 implementation with Rain local provider configuration, GitHub/Git LFS asset retrieval, architectural assemblies, enhanced Texture Studio, migration and update manager. Resolve the supported OpenSim normal/specular material package path from authoritative viewer/grid specifications before claiming map round-trip functionality.
+
+## Local provider progress
+
+Implement GitHub asset retrieval with Git LFS pointer handling, then extend provider credentials/model discovery, texture editing and map export/import interoperability.

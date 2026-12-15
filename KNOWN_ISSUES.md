@@ -56,3 +56,7 @@ Archive support only inspects and extracts TAR-form OAR/IAR files. It does not r
 ## Phase 2 implementation progress
 
 Architecture tool currently generates single wall segments with rectangular openings and a Solidify modifier. Map assignment configures Blender nodes only. The existing COLLADA exporter does not yet bundle viewer-specific normal and specular material data for in-world use. No PBR workflow is included.
+
+## Local provider progress
+
+Local provider currently supports synchronous OpenAI-compatible chat-completion JSON only. Endpoint auth tokens are not configured through the UI. No model discovery, streaming, vision or provider capability detection. Rain has not been contacted or modified.

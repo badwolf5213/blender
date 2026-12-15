@@ -76,3 +76,7 @@ Expansion 09 initial implementation: inspect OAR/IAR TAR archives, reject unsafe
 ## Phase 2 implementation progress
 
 Expansion 08 initial tool creates measured UV-mapped architectural wall segments with optional door or window openings and a Solidify thickness modifier. Texture Studio now includes classic diffuse, bump-height, tangent-normal and specular map assignment. No PBR workflow is introduced. COLLADA carries diffuse texture; viewer-specific normal/specular import/export packaging remains unresolved.
+
+## Local provider progress
+
+Expansion 05 initial implementation: Alice can use an explicitly selected OpenAI-compatible local chat endpoint. Endpoint/model settings are user-local, HTTP is restricted to localhost/private IPs, redirects are disabled, and failure reports state that no provider fallback occurred. Rain host details are not hardcoded.

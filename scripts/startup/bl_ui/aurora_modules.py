@@ -19,8 +19,9 @@ MODULES = {
     "performance": {"label": "Performance Analyzer", "version": "0.1.0", "dependencies": ()},
     "archive": {"label": "OAR / IAR Archive Manager", "version": "0.1.0", "dependencies": ()},
     "architecture": {"label": "Architectural Building Tools", "version": "0.1.0", "dependencies": ()},
+    "rain_ai": {"label": "Local AI Provider", "version": "0.1.0", "dependencies": ()},
 }
-DEFAULTS = {"modeling": True, "alice": True, "github": True, "recovery": True, "assets": True, "lsl": True, "texture": True, "performance": True, "archive": True, "architecture": True}
+DEFAULTS = {"modeling": True, "alice": True, "github": True, "recovery": True, "assets": True, "lsl": True, "texture": True, "performance": True, "archive": True, "architecture": True, "rain_ai": True}
 
 
 def _path():

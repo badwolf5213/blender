@@ -52,3 +52,7 @@ Safe OAR/IAR archive inspection source added. No build or packaging workflow sta
 ## Phase 2 implementation progress
 
 Architecture wall tool and classic texture map assignment added to source. No tests or builds started.
+
+## Local provider progress
+
+Local AI endpoint source added. No service activation, server changes, builds or packaging occurred.
