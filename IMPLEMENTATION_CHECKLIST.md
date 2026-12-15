@@ -91,3 +91,7 @@ Asset Library organization: P. Local status labels, editable descriptions, tags 
 ## Local provider credential progress
 
 Rain provider: P. Endpoint/model settings, Windows Credential Manager token storage and removal, model discovery control and explicit provider selection. Capability probing, background streaming, local-only context routing safeguards and live Rain/Open WebUI validation remain pending.
+
+## Git LFS progress
+
+GitHub/Git LFS retrieval: P. Download exact authorized file, detect LFS pointer, fetch LFS object with batch API, validate transfer host, size and SHA-256, cache locally. Progress/cancel UI, review workflows, large assets over 100 MiB and push are outstanding.

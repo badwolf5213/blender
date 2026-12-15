@@ -84,3 +84,7 @@ Asset annotations are local path keyed metadata. Moving or renaming a file disco
 ## Local provider credential progress
 
 Endpoint token storage uses Windows Credential Manager and is unavailable on other platforms. Model discovery currently expects OpenAI-compatible {data:[{id}]} responses. The UI can save token/model config and optionally query model IDs.
+
+## Git LFS progress
+
+Git LFS object downloads are capped at 100 MiB and depend on installed GitHub App permissions. The asset download path uses in-memory transfer and needs Windows/live repository verification.

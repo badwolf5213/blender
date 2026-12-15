@@ -80,3 +80,7 @@ Asset metadata and favorite controls added without builds or packaging.
 ## Local provider credential progress
 
 Protected local endpoint token storage and model discovery source added. No tests or builds started.
+
+## Git LFS progress
+
+Git LFS object fetch and integrity checks added to source. No tests or live GitHub operations were run.

@@ -237,6 +237,7 @@ def context(root,blend):
         return {"repository":repo,"commit":sha,"documents":docs}
 
 MAX_ASSET_BYTES = 100 * 1024 * 1024
+LFS_POINTER = re.compile(rb"\Aversion https://git-lfs\.github\.com/spec/v1\n oid sha256:([a-f0-9]{64})\n size ([0-9]{1,20})\n?\Z")
 
 
 def _download_bytes(url, token, limit=MAX_ASSET_BYTES):
@@ -258,6 +259,35 @@ def _download_bytes(url, token, limit=MAX_ASSET_BYTES):
         raise GitHubError("GitHub download failed.") from None
 
 
+def _lfs_object(token, repo, oid, size):
+    if size > MAX_ASSET_BYTES:
+        raise GitHubError("Git LFS object exceeds the 100 MiB local transfer limit.")
+    endpoint="https://github.com/"+_repo(repo)+".git/info/lfs/objects/batch"
+    payload=json.dumps({"operation":"download","transfers":["basic"],"objects":[{"oid":oid,"size":size}]}).encode()
+    auth=base64.b64encode(("x-access-token:"+token).encode()).decode()
+    request=urllib.request.Request(endpoint,data=payload,headers={"Authorization":"Basic "+auth,
+        "Accept":"application/vnd.git-lfs+json","Content-Type":"application/vnd.git-lfs+json","User-Agent":"Aurora-Nexus"})
+    try:
+        with urllib.request.build_opener(secure._NoRedirect()).open(request,timeout=30) as response:raw=response.read(200_001)
+        if len(raw)>200_000:raise GitHubError("Git LFS response exceeded the limit.")
+        data=json.loads(raw);obj=data["objects"][0];action=obj["actions"]["download"]
+    except urllib.error.HTTPError as exc:raise GitHubError("Git LFS batch request failed (HTTP %d)."%exc.code) from None
+    except (OSError,ValueError,KeyError,IndexError,TypeError):raise GitHubError("Git LFS batch response was invalid.") from None
+    if obj.get("oid")!=oid or int(obj.get("size",-1))!=size:raise GitHubError("Git LFS object metadata mismatch.")
+    href=action.get("href","");parsed=urllib.parse.urlparse(href)
+    allowed=parsed.scheme=="https" and not parsed.username and parsed.hostname and (parsed.hostname=="github.com" or parsed.hostname.endswith(".githubusercontent.com") or parsed.hostname.endswith(".amazonaws.com") or parsed.hostname.endswith(".blob.core.windows.net"))
+    if not allowed:raise GitHubError("Git LFS supplied an untrusted download host.")
+    headers=action.get("header",{})
+    if not isinstance(headers,dict) or any("\r" in str(k)+str(v) or "\n" in str(k)+str(v) for k,v in headers.items()):
+        raise GitHubError("Git LFS download headers were invalid.")
+    try:
+        req=urllib.request.Request(href,headers={str(k):str(v) for k,v in headers.items()},method="GET")
+        with urllib.request.build_opener(secure._NoRedirect()).open(req,timeout=60) as response:content=response.read(size+1)
+    except (OSError,urllib.error.HTTPError):raise GitHubError("Git LFS object download failed.") from None
+    if len(content)!=size or hashlib.sha256(content).hexdigest()!=oid:raise GitHubError("Git LFS object failed size or SHA-256 verification.")
+    return content
+
+
 def download_asset(root, repo, ref, path):
     repo=_repo(repo);path=_path(path)
     if not ref or len(ref)>255:raise GitHubError("Choose a branch or commit.")
@@ -265,8 +295,12 @@ def download_asset(root, repo, ref, path):
         record=_session(root);token=record["access_token"];_authorized(token,repo)
         url=_url(repo,path,ref)
         data=_download_bytes(url,token)
-    if data.startswith(b"version https://git-lfs.github.com/spec/v1"):
-        raise GitHubError("This file is a Git LFS pointer. The LFS object transfer is not available yet, so the pointer was not saved as an asset.")
+    pointer=LFS_POINTER.fullmatch(data)
+    if pointer:
+        oid=pointer.group(1).decode("ascii");size=int(pointer.group(2))
+        with secure._locked(root):
+            token=_session(root)["access_token"]
+            data=_lfs_object(token,repo,oid,size)
     if not data:raise GitHubError("GitHub returned an empty file.")
     suffix=Path(path).suffix.lower()
     if suffix in {".exe",".dll",".msi",".bat",".cmd",".ps1",".sh",".com"}:

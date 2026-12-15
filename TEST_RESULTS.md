@@ -86,3 +86,7 @@ Library metadata persistence is untested.
 ## Local provider credential progress
 
 Windows Credential Manager write/read/delete and model discovery are untested.
+
+## Git LFS progress
+
+Git LFS pointer parsing, batch endpoint, URL allowlist and object integrity remain untested pending the consolidated phase.

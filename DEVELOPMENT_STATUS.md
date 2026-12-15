@@ -104,3 +104,7 @@ Asset Library now persists per-file approval state, favorite, tags and descripti
 ## Local provider credential progress
 
 Local provider settings now include an optional endpoint token stored in Windows Credential Manager, explicit token removal, and a model-ID discovery control for OpenAI-compatible /models endpoints. No token is written to provider JSON settings.
+
+## Git LFS progress
+
+GitHub asset downloads now recognize standard Git LFS pointer files and request the actual object through the Git LFS batch API. Download URLs are HTTPS-host checked, transfer is capped at 100 MiB, and returned bytes must match pointer size and SHA-256 before cache write.

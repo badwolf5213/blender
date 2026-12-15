@@ -105,3 +105,7 @@ Continue Asset Library thumbnail/preview support and safe Git LFS transfers, the
 ## Local provider credential progress
 
 Continue recovery timeline/retention controls, Git LFS object transfer, visual library previews and enhanced texture/architecture workflows. Keep tests deferred until additions are complete.
+
+## Git LFS progress
+
+Add progress and cancellation for large repository transfers and review the asset browser integration. Continue module expansion, then run a unified test cycle only after feature work is complete.
