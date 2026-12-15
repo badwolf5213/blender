@@ -1,20 +1,25 @@
-# Native OpenSim COLLADA export (static mesh prototype)
+# Native OpenSim COLLADA export
 
-The fork bundles a native startup operator: File > Export > OpenSim COLLADA (.dae).
-This is independent of Aurora AI and requires neither an API key nor an add-on.
-Script entry: bpy.ops.wm.aurora_opensim_export(filepath="/absolute/path/model.dae", selected_only=True, apply_modifiers=True).
+Built-in File > Export > OpenSim COLLADA (.dae), independent of Aurora AI, API keys and external add-ons.
 
-The writer targets COLLADA 1.4.1, Z-up, meters, triangles, per-corner normals, one active UV map, up to eight used material slots per object, distinct mesh objects and scene-node translations. It bakes world rotation and scale, including mirrored winding, without changing the source scene. Material slots remain distinct and ordered by original slot index; unused slots are omitted. Modifier evaluation is optional. Output uses an atomic replacement after successful serialization.
+## Modes
+- Static: triangulated geometry, active UV map, per-corner normals, separate material groups (eight maximum), meters and Z-up.
+- Rigged: undeformed base mesh, standard/Bento joint identifiers, one enabled linear vertex-group armature per file, rest-pose hierarchy, bind shape and inverse bind matrices, skin controller and normalized vertex weights.
+- Fitted: same skin pipeline plus avatar collision-volume weights; requires at least one weighted collision bone per mesh.
+- Rigged/fitted only: at most 110 weighted joints per mesh, max four influences per vertex. By default reject excess influences; optional explicit reduction keeps the four strongest and normalizes export weights without modifying the scene. All vertices must be weighted.
+- Actual rest joint positions are written; the viewer determines whether to enable joint-position overrides. Preserve scene orientation by default, or choose a Y-forward to X-forward conversion if required.
 
-Limitations: static meshes only (no skin, animations, morph controllers, automatic LOD or physics generation). No automatic texture embedding, image references, material baking or PBR channels; upload textures separately in the viewer or native pipeline. No automatic mesh splitting or viewer-specific vertex/triangle limit enforcement. Export fails on missing active UVs, degenerate triangles, singular transforms or more than eight used material groups; it does not silently reduce geometry.
+The recognized names come from the Second Life viewer avatar_skeleton.xml (blob 6cfc0b0be284682bd42dc83bcee42acc60c74cf5); OpenSim viewers may differ. This is not an avatar skeleton creation/retargeting tool. Non-avatar weighted deform joints are rejected; non-bone vertex groups are ignored. All rigged objects must share a single armature and include mPelvis in the armature. Armature envelopes, modifier masks, dual-quaternion Preserve Volume, mirrored rigged mesh transforms, active shape-key values and unsupported modifier evaluation are rejected. Non-armature modifiers must be applied beforehand or explicitly excluded by disabling Apply Modifiers. No scene changes are applied.
 
-## Acceptance tests before merge
+## Limitations
+No animation or morph-controller export, automatic LOD/physics generation, texture embedding or baking, material image references, mesh splitting, or viewer-specific vertex count enforcement. Textures are uploaded separately. Fitted/Bento/custom-joint output needs actual viewer and grid testing, including canonical rest pose/bone-axis conventions and viewer-specific joint restrictions.
 
-- Build both forks and verify the File > Export entry.
-- Export a UV-mapped cube and a multi-material detailed mesh; validate against the COLLADA 1.4.1 XSD, compare geometry, UV seams, corner normals and material slot order against Blender 4.5 Second Life Static export.
-- Export multiple objects with unequal transforms, parents, negative scale, and non-meter scene units; compare dimensions and relative placement in the target viewer.
-- Upload high/medium/low/lowest and physics variants with matching names/material layouts separately using the OpenSim viewer; validate actual material face assignments, mesh scale, orientation, and collision in a test region.
-- Verify missing UVs, invalid triangles, excessive material faces and rigged models produce errors rather than partial output.
-- Check with NLG native import tools and actual high-detail assets, including materials and texture mapping.
+## Acceptance tests
+Run both tests in each built fork:
+```
+blender --background --factory-startup --python-exit-code 1 --python tests/python/aurora_opensim_export_test.py
+blender --background --factory-startup --python-exit-code 1 --python tests/python/aurora_opensim_rig_test.py
+```
+Use the corresponding Bforartists executable for that fork. Validate DAE against COLLADA 1.4.1 XSD. Test static material mapping, dimensions, multiple objects, negative scale and non-meter units against Blender 4.5 exports. Upload a known-good standard avatar garment, Bento rig, fitted garment and custom joint-offset fixture in a disposable OpenSim test region; compare bind pose, skin weights, deformation, material faces, and joint overrides with a known-good legacy DAE. Test all LOD/physics variants separately. Do not merge or distribute until these checks pass.
 
-Status: source prototype, not compiled, schema-validated, or tested in OpenSim. Do not merge until the above tests pass.
+Status: source prototype, not compiled, runtime-tested, schema-validated or verified in OpenSim.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Built-in COLLADA 1.4.1 static-mesh exporter for OpenSim."""
+"""Built-in COLLADA 1.4.1 static and avatar mesh exporter for OpenSim."""
 
 import math
 import os
@@ -8,9 +8,12 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import bpy
-from bpy.props import BoolProperty
+from bpy.props import BoolProperty, EnumProperty
 from bpy.types import Operator
 from bpy_extras.io_utils import ExportHelper
+from mathutils import Matrix
+
+from . import aurora_opensim_skin as rig
 
 
 def _element(parent, tag, text=None, **attributes):
@@ -56,7 +59,8 @@ def _material(library_effects, library_materials, identifier, material):
     _element(material_node, "instance_effect", url="#" + identifier + "-effect")
 
 
-def _export(context, filepath, selected_only, apply_modifiers):
+def _export(context, filepath, selected_only, apply_modifiers, mode="STATIC",
+            trim_weights=False, forward="KEEP", report=None):
     objects = context.selected_objects if selected_only else context.view_layer.objects
     objects = [obj for obj in objects if obj.type == 'MESH' and obj.visible_get()]
     if not objects:
@@ -69,6 +73,23 @@ def _export(context, filepath, selected_only, apply_modifiers):
     if not math.isfinite(scale) or scale <= 0:
         raise ValueError("Invalid scene unit scale.")
 
+    if mode not in {'STATIC', 'RIGGED', 'FITTED'}:
+        raise ValueError("Invalid export mode.")
+    rigged = mode != 'STATIC'
+    armature = None
+    orientation = Matrix.Identity(4)
+    if rigged:
+        if forward == 'Y_POS':
+            orientation = Matrix.Rotation(-math.pi / 2, 4, 'Z')
+        elif forward == 'Y_NEG':
+            orientation = Matrix.Rotation(math.pi / 2, 4, 'Z')
+        elif forward != 'KEEP':
+            raise ValueError("Invalid avatar forward orientation.")
+        for obj in objects:
+            candidate = rig._armature(obj, apply_modifiers)
+            if armature is not None and candidate != armature:
+                raise ValueError("All selected rigged meshes must use one avatar armature.")
+            armature = candidate
     root = ET.Element("COLLADA", xmlns="http://www.collada.org/2005/11/COLLADASchema",
                       version="1.4.1")
     asset = _element(root, "asset")
@@ -83,14 +104,24 @@ def _export(context, filepath, selected_only, apply_modifiers):
     effects = _element(root, "library_effects")
     materials = _element(root, "library_materials")
     geometries = _element(root, "library_geometries")
+    controllers = _element(root, "library_controllers") if rigged else None
     scenes = _element(root, "library_visual_scenes")
     visual_scene = _element(scenes, "visual_scene", id="Scene", name="Scene")
+    if rigged:
+        joint_world, skeleton_roots = rig._skeleton(_element, _numbers, visual_scene, armature, scale, orientation)
     count = 0
+    trimmed = 0
     for number, original in enumerate(objects):
-        obj = original.evaluated_get(depsgraph) if apply_modifiers else original
-        if any(mod.type == 'ARMATURE' for mod in original.modifiers):
-            raise ValueError("Rigged meshes are not supported: " + original.name)
-        mesh = obj.to_mesh(preserve_all_data_layers=True, depsgraph=depsgraph) if apply_modifiers else obj.to_mesh()
+        if not rigged and any(mod.type == 'ARMATURE' for mod in original.modifiers):
+            raise ValueError("Use Rigged or Fitted Mesh mode: " + original.name)
+        obj = original.evaluated_get(depsgraph) if apply_modifiers and not rigged else original
+        # Rigged exports must use the undeformed base mesh and original vertex indices.
+        if rigged:
+            mesh = original.data
+        elif apply_modifiers:
+            mesh = obj.to_mesh(preserve_all_data_layers=True, depsgraph=depsgraph)
+        else:
+            mesh = obj.to_mesh()
         if mesh is None:
             raise ValueError("Could not evaluate mesh: " + original.name)
         try:
@@ -98,7 +129,13 @@ def _export(context, filepath, selected_only, apply_modifiers):
             if not mesh.loop_triangles:
                 raise ValueError("Mesh has no triangles: " + original.name)
             matrix = obj.matrix_world.copy()
-            linear = matrix.to_3x3()
+            linear = Matrix.Identity(3) if rigged else matrix.to_3x3()
+            if rigged:
+                bind_shape = rig._meter_matrix(orientation @ original.matrix_world, scale)
+                if bind_shape.to_3x3().determinant() <= 0:
+                    raise ValueError("Apply mirrored rigged mesh transforms before export: " + original.name)
+                joint_names, vertex_weights, reduced = rig._weights(original, mesh, armature, mode, trim_weights)
+                trimmed += reduced
             determinant = linear.determinant()
             if not math.isfinite(determinant) or abs(determinant) < 1e-12:
                 raise ValueError("Singular object transform: " + original.name)
@@ -149,8 +186,15 @@ def _export(context, filepath, selected_only, apply_modifiers):
                 _element(triangles, "input", semantic="TEXCOORD", source="#" + prefix + "-uv", offset=2, set=0)
                 _element(triangles, "p", " ".join(map(str, indices)))
             node = _element(visual_scene, "node", id=prefix + "-node", name=original.name, type="NODE")
-            _element(node, "translate", _numbers(component * scale for component in matrix.translation))
-            instance = _element(node, "instance_geometry", url="#" + prefix)
+            if rigged:
+                url = rig._skin(_element, _numbers, _source, controllers, prefix, bind_shape,
+                                joint_names, vertex_weights, joint_world)
+                instance = _element(node, "instance_controller", url=url)
+                for skeleton in skeleton_roots:
+                    _element(instance, "skeleton", "#" + skeleton)
+            else:
+                _element(node, "translate", _numbers(component * scale for component in matrix.translation))
+                instance = _element(node, "instance_geometry", url="#" + prefix)
             bind = _element(instance, "bind_material")
             common = _element(bind, "technique_common")
             for slot in sorted(groups):
@@ -158,7 +202,8 @@ def _export(context, filepath, selected_only, apply_modifiers):
                 _element(common, "instance_material", symbol=identifier, target="#" + identifier)
             count += 1
         finally:
-            obj.to_mesh_clear()
+            if not rigged:
+                obj.to_mesh_clear()
     scene = _element(root, "scene")
     _element(scene, "instance_visual_scene", url="#Scene")
     # Replace only after the complete scene has been serialized successfully.
@@ -173,28 +218,59 @@ def _export(context, filepath, selected_only, apply_modifiers):
     finally:
         if os.path.exists(temp):
             os.unlink(temp)
+    if trimmed and report:
+        report({'WARNING'}, "Reduced weights to four influences on %d vertices in the exported copy." % trimmed)
     return count
 
 
 class WM_OT_aurora_opensim_export(Operator, ExportHelper):
     bl_idname = "wm.aurora_opensim_export"
     bl_label = "OpenSim COLLADA (.dae)"
-    bl_description = "Export static meshes in COLLADA 1.4.1 for OpenSim mesh upload"
+    bl_description = "Export static, rigged or fitted meshes in COLLADA 1.4.1 for OpenSim"
 
     filename_ext = ".dae"
     filter_glob: bpy.props.StringProperty(default="*.dae", options={'HIDDEN'})
     selected_only: BoolProperty(name="Selected Objects", default=True)
     apply_modifiers: BoolProperty(name="Apply Modifiers", default=True)
+    mode: EnumProperty(
+        name="OpenSim Mesh Type",
+        items=(
+            ('STATIC', "OpenSim Static Mesh", "Unrigged buildings, objects and scenery"),
+            ('RIGGED', "OpenSim Rigged Mesh", "Avatar skeleton and Bento deform joints"),
+            ('FITTED', "OpenSim Fitted Mesh", "Avatar joints and fitted collision-volume weights"),
+        ),
+        default='STATIC',
+    )
+    trim_weights: BoolProperty(
+        name="Reduce to Four Weights",
+        description="Keep the strongest four influences and normalize in the export only; otherwise reject excess weights",
+        default=False,
+    )
+    forward: EnumProperty(
+        name="Avatar Forward",
+        items=(
+            ('KEEP', "Keep Scene Orientation", "Use existing avatar orientation"),
+            ('Y_POS', "+Y to +X", "Rotate positive Y forward to positive X"),
+            ('Y_NEG', "-Y to +X", "Rotate negative Y forward to positive X"),
+        ),
+        default='KEEP',
+    )
 
     def draw(self, _context):
         self.layout.prop(self, "selected_only")
         self.layout.prop(self, "apply_modifiers")
-        self.layout.label(text="Static mesh, active UV map, up to 8 material faces.")
+        self.layout.prop(self, "mode")
+        if self.mode != 'STATIC':
+            self.layout.prop(self, "forward")
+            self.layout.prop(self, "trim_weights")
+            self.layout.label(text="Exports rest geometry and normalized skin weights.")
+        self.layout.label(text="Active UV map, up to 8 material faces.")
         self.layout.label(text="Textures are uploaded separately.")
 
     def execute(self, context):
         try:
-            count = _export(context, self.filepath, self.selected_only, self.apply_modifiers)
+            count = _export(context, self.filepath, self.selected_only, self.apply_modifiers,
+                            self.mode, self.trim_weights, self.forward, self.report)
         except (ValueError, RuntimeError, OSError) as exc:
             self.report({'ERROR'}, str(exc))
             return {'CANCELLED'}
